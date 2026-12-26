@@ -363,27 +363,237 @@ body:has(.landing) .tag{background:#a689ff12;color:#bda4ff;border-color:#ad90ff2
 .workspace.still *,.workspace.still *:before,.workspace.still *:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-</style></head><body><dialog id="drawer" aria-label="Управление"></dialog><main id="root">Подключение…</main><dialog id="maker" aria-labelledby="mkHeading"><div class="mkWrap"><div class="mkHead"><div><small>krashBot &nbsp; / &nbsp; Анимации</small><h2 id="mkHeading">Своя анимация</h2></div><button type="button" data-mk="close" aria-label="Закрыть редактор">✕</button></div><div class="mkGrid"><div><div class="mkPreview"><div class="mkLine"><small>В Telegram</small><button type="button" data-mk="play" id="mkPlay">Пауза</button></div><div class="mkSpeech"><div class="demoMsg" id="mkView" aria-label="Предпросмотр сообщения"></div><span>krashBot &nbsp; ✓✓</span></div><div class="mkLine"><span id="mkCount" class="mkTime"></span><span id="mkTiming" class="mkTime"></span></div><div class="mkProgress"><i id="mkProgress"></i></div></div><label>Название<input id="mkName" autocomplete="off" placeholder="Например, Неоновый дождь" maxlength="32"></label><label>Скорость в боте<select id="mkSpeed"><option value="1150">Бодро · 1,15 с</option><option value="1500">Плавно · 1,5 с</option><option value="2100">Спокойно · 2,1 с</option></select></label><div class="mkSmall">Метка <b>{статус}</b> заменяется на текущий этап ответа. В Telegram интервалы могут увеличиваться.</div></div><div><div class="mkLine"><strong>Кадры</strong><div class="mkActions"><button type="button" data-mk="view" id="mkMode" class="mkTweak">Все строки</button></div></div><div id="mkSingle"><div class="mkStrip" id="mkStrip" aria-label="Выбор кадра"></div><label><span class="mkTitle"><span id="mkLabel">Текст кадра</span><small id="mkLength"></small></span><input id="mkInput" autocomplete="off" spellcheck="false" placeholder="✦ {статус}"></label><div class="mkActions mkBadges" id="mkSymbols"></div><div class="mkActions mkTools"><button type="button" data-mk="add">＋ Кадр</button><button type="button" data-mk="dupe">Дубль</button><button type="button" data-mk="prev" aria-label="Сдвинуть влево">←</button><button type="button" data-mk="next" aria-label="Сдвинуть вправо">→</button><button type="button" data-mk="del" class="danger">Убрать</button></div></div><div id="mkBulk" hidden><label>Каждая строка — отдельный кадр<textarea id="mkLines" rows="7" spellcheck="false" placeholder="○ {статус}&#10;● {статус}"></textarea></label><div class="mkSmall">От 2 до 24 строк, до 72 символов в каждой.</div></div><div class="mkTitle">Собрать из фразы</div><div class="mkSmall">Замени все кадры одним движением. Можно отменить.</div><label><input id="mkPhrase" aria-label="Фраза для генератора" placeholder="Пишу ответ" value="Пишу ответ" maxlength="36"></label><div class="mkActions"><button type="button" data-mk="type">Печать</button><button type="button" data-mk="wave">Волна</button><button type="button" data-mk="spark">Искра</button><button type="button" data-mk="undo">Отменить</button></div></div></div><div class="mkError" id="mkError" role="alert"></div></div><div class="mkFooter"><div class="mkSmall" id="mkNotice"></div><div class="mkActions"><button type="button" data-mk="copy" id="mkCopy">Сохранить копию</button><button type="button" data-mk="save" class="mkPrimary" id="mkSave">Сохранить</button></div></div></dialog><dialog id="modal"></dialog><div id="toast" role="status"></div><noscript>Для работы нужен JavaScript.</noscript><script>
+/* krashBot 2.0. Shared theme and page components. */
+:root{color-scheme:dark;--accent:#7858e5;--lav:#b6a4ff;--panel:#1b1c26;--input:#111219;--soft:color-mix(in srgb,var(--accent) 15%,transparent)}
+:root[data-accent=blue]{--accent:#306bc9;--lav:#86c0ff}
+:root[data-accent=rose]{--accent:#bf416e;--lav:#ff9eba}
+:root[data-accent=mint]{--accent:#10796b;--lav:#65dcc6}
+:is(.workspace,.drawer) button:is(.primary,.on,.newClip),.drawer .grant input:checked{background:var(--accent);border-color:#ffffff20;color:white}
+:is(.workspace,.drawer) button:is(.primary,.on,.newClip):hover{background:color-mix(in srgb,var(--accent),white 10%);color:white}
+.workspace .kLogo{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 57%,white),var(--accent) 80%)}
+:is(.workspace,.drawer) :is(.sig,.previewMark){background:var(--soft);color:var(--lav)}
+.workspace :is(.sky,.mint,.orange) .sig,.workspace i.sig:is(.sky,.mint,.orange){color:var(--tone);background:var(--tint)}
+.workspace .release{font-weight:550;color:var(--lav)}
+.workspace :is(.heroCopy,.quickLinks,.person,.vTree) b,.drawer .person b{color:inherit}
+.workspace .quickLinks button:hover{color:var(--lav)}
+.rail nav{gap:4px;padding-top:5px}
+.rail nav .menuGroup:first-child{margin-bottom:10px}
+.rail .menuGroup.grouped button.groupBtn{color:var(--type);font-weight:570}
+.rail .groupBtn .ic:last-child{margin-left:auto;width:15px;height:15px;transition:transform .2s}
+.rail .groupBtn[aria-expanded=true] .ic:last-child{transform:rotate(90deg)}
+.rail .grouped button[data-a=tab]{padding-left:22px;font-size:13px}
+.rail .grouped button[data-a=tab] .ic{width:16px}
+.workspace .rail nav button[aria-current],.workspace .railEnd button[aria-current],.drawer .allPages button[aria-current],.workspace button.selected,.workspace .tabChooser button.selected,.workspace .miniNav button[aria-current]{background:var(--soft);color:var(--lav)}
+.collapsed .rail button.groupBtn .ic:last-child{display:none}
+.collapsed .rail .grouped button[data-a=tab]{padding-inline:0}
+.allPages .menuGroup{margin-bottom:14px}
+.allPages .menuGroup:last-of-type{margin-bottom:0}
+.workspace .vPulse{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:5px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.workspace .vPulse button{display:flex;justify-content:flex-start;background:none;padding:9px 14px;text-align:left;border:0;gap:12px;font-size:13px}
+.workspace .vPulse button:hover{background:var(--hover)}
+.vPulse small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.vPulse .ic{color:var(--lav)}
+.workspace .vPulse button.vAlarm .ic{color:#f3a268}
+.vReport,.vPreview{padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--soft)}
+.vPreview p{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:0}
+.vTwo,.vThree,.vFiles,.vTotals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vThree{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vFiles{grid-template-columns:minmax(210px,1fr) minmax(0,2.4fr)}
+.vList,.vTree{margin:12px 0}
+.vTree{max-height:60svh;overflow:auto}
+.vTree details{padding:0 0 0 12px;border-left:1px solid var(--line)}
+.workspace .vTree .fileRow{font:13px Consolas,monospace;text-align:left;justify-content:flex-start;width:100%;margin:1px 0;padding:5px 8px;min-height:33px;background:transparent;border:0}
+.workspace .vTree .fileRow.selected,.workspace .vTree .fileRow:hover{color:var(--lav);background:var(--soft)}
+.vTree .fileRow small{margin-left:auto;white-space:nowrap;flex-shrink:0}
+.vTree .fileRow .ic{width:15px}
+.vProject>.row,.vFiles .row+.row{margin-top:14px}
+.vEditor{position:relative;margin:16px 0;border-radius:12px;background:var(--input);height:clamp(280px,53svh,650px)}
+.vEditor #vColor,.vEditor #codeArea{position:absolute;inset:0;width:100%;height:100%;font:14px/1.65 Consolas,"Courier New",monospace;letter-spacing:0;tab-size:4;white-space:pre;word-break:normal;overflow-wrap:normal;padding:14px;margin:0;border:1px solid var(--line);border-radius:inherit;color:var(--type);background:none;overflow:auto;scrollbar-gutter:stable;resize:none}
+.vEditor #codeArea{color:transparent;caret-color:var(--type)}
+.vEditor #codeArea::selection{background:#8365ef57;color:transparent}
+.vEditor #vColor{pointer-events:none;scrollbar-color:transparent transparent}
+.kw{color:var(--lav)}.str,.vDiff .add{color:#58d4bd}.com{color:var(--muted)}.lit,.vDiff .del{color:#ffac84}
+.vDiff{overflow:auto;max-height:64svh;background:var(--input);padding:16px;border-radius:14px;white-space:pre;color:var(--type)}
+.vList .zero{margin:0;padding:32px 10px}
+.vLine{display:flex;gap:14px;align-items:center;padding:15px 0}
+.vLine+.vLine{border-top:1px solid var(--line)}
+.vLine .vMeta{flex:1;overflow-wrap:anywhere}
+.vMeta strong{font-size:15px;font-weight:560;color:var(--type)}
+.vMeta small{display:block;margin-top:4px}
+.vLine .row{gap:8px}
+.vLine .row:empty{display:none}
+.vLine .row button,.vProject .row button{padding:8px 11px;font-size:13px;min-height:36px}
+.vLine .row button .ic{width:16px;height:16px}
+.vLine .vPick{width:21px;height:21px;accent-color:var(--accent)}
+.vMore{padding:12px 0;border-bottom:1px solid var(--line)}
+.vMore summary{cursor:pointer;color:var(--lav)}
+.drawer .prefField{display:grid;gap:7px;margin:0}
+.drawer :is(.prefField,.vList) :is(input:not([type=checkbox]),textarea,select){margin:0;background:var(--input);font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--type);width:100%}
+.drawer :is(.prefField,.vList) :is(textarea,select){font:inherit}
+.drawer .vList select{margin-top:6px}
+.drawer .prefField+.prefField:not(.vTwo>*),.drawer :is(.vPreview,.vTwo,.vMore>.prefField),.drawer .vTwo+.prefField{margin-top:14px}
+.drawer .saveRow{display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:10px}
+.drawer .saveRow .vErr,.workspace .saveRow .vErr{color:#ff899b;overflow-wrap:anywhere}
+.drawer .saveRow button{flex-shrink:0}
+dialog.drawer.vWide{width:min(780px,calc(100% - 24px))}
+.vMedia img,.vMedia video{display:block;width:100%;max-height:54svh;object-fit:contain;margin:12px 0;border-radius:12px;background:var(--input)}
+.vMedia a{color:var(--lav)}
+.vTotals{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));font-variant-numeric:tabular-nums}
+.vTotals>div{border:1px solid var(--line);padding:15px;background:var(--panel);border-radius:14px}
+.vTotals strong{display:block;font-size:clamp(19px,2vw,28px);font-weight:620;letter-spacing:-.03em;color:var(--type)}
+.vChart{display:flex;height:184px;gap:3px;margin:22px 0 12px;overflow-x:auto;background:repeating-linear-gradient(0deg,var(--line) 0px,var(--line) 1px,transparent 1px,transparent 25%)}
+.workspace .vChart .vBar{height:100%;padding:0 1px;border:0;background:none;flex-direction:column-reverse;align-items:stretch;gap:1px;flex:1;max-width:62px;min-width:7px;border-radius:0}
+.workspace .vBar:is(:hover,:focus-visible){background:var(--soft);outline-offset:-1px;transform:none}
+.vBar i{display:block;background:var(--lav);border-radius:3px 3px 0 0}
+.vBar i+i{background:#51c6b7}
+.vGauge+.vGauge,section h2+.vGauge{margin-top:20px}
+.vGauge .sectionHead{font-size:14px;flex-wrap:wrap}
+.vGauge strong{color:var(--type);font-weight:580;font-variant-numeric:tabular-nums}
+.vTrack{height:7px;background:var(--line);margin:12px 0 8px;border-radius:99px;overflow:hidden}
+.vTrack i{display:block;height:100%;background:var(--lav);border-radius:inherit;animation:vFill .52s ease-out;transform-origin:left}
+.vTrack i.critical{background:#e66677}
+@keyframes vFill{from{transform:scaleX(0)}}
+.vSkeleton{max-width:720px;width:100%;margin:6vh auto;color:var(--muted)}
+.vSkeleton i{display:block;border-radius:14px;height:60px;background:linear-gradient(100deg,var(--surface) 30%,var(--line),var(--surface) 70%) 0 0 / 300% 100%;margin:16px 0;animation:vWait 1.8s linear infinite}
+.vSkeleton i:first-child{height:110px}
+.vSkeleton i:last-child{width:62%}
+@keyframes vWait{to{background-position:150% 0}}
+#toast:not(:empty){animation:vNotify .2s ease-out}
+@keyframes vNotify{from{opacity:0}}
+body:has(.workspace.still) :is(#drawer,#maker,#modal,#toast),body:has(.workspace.still) :is(#drawer,#maker,#modal) *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.vSkeleton i,#toast:not(:empty){animation:none}}
+@media(max-width:1160px){.workspace .vPulse button{padding-inline:9px;gap:8px}.vLine .row{gap:6px}}
+@media(max-width:1070px){.workspace .rail button.groupBtn .ic:last-child{display:none}.workspace .rail .grouped button[data-a=tab]{padding-inline:0}.workspace .rail nav .grouped .groupBtn{background:var(--panel)}}
+@media(max-width:940px){.vLine,.workspace .sectionHead:has(.row){flex-wrap:wrap}.vLine .vMeta{min-width:130px}.vLine .row{max-width:100%}.workspace .vPulse .ic{display:none}.vFiles{grid-template-columns:minmax(0,1fr)}.vTree{max-height:230px}}
+@media(max-width:720px){
+ .workspace .vPulse{grid-template-columns:1fr 1fr}
+ .workspace .vPulse button{padding:8px}
+ .workspace .vPulse .ic{display:inline}
+ .workspace .vPulse button:last-child{grid-column:1/-1}
+ .workspace .vPulse button:last-child small{display:inline;margin-left:10px}
+ .workspace .vPulse small{font-size:11px}
+ .vTwo,.vThree{grid-template-columns:minmax(0,1fr);gap:12px}
+ .vMedia.vTwo{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vTotals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .vTotals>div{padding:10px}
+ .vLine .row:has(button:nth-child(2)){flex-basis:100%}
+ .vLine .row button{font-size:12px;padding:8px}
+ .vChart{height:140px}
+ .drawerTitle{position:sticky;top:-18px;margin-inline:-18px;padding:10px 18px;background:inherit;z-index:2;border-bottom:1px solid var(--line)}
+ .drawer .prefField+.prefField:not(.vTwo>*),.drawer :is(.vPreview,.vTwo,.vMore>.prefField),.drawer .vTwo+.prefField{margin-top:12px}
+ .workspace .titlehere h1{font-size:clamp(16px,4.7vw,21px);line-height:1.13}
+ .workspace .userLine.full{flex-wrap:wrap;gap:10px}
+ .workspace .userLine .person{min-width:110px;flex:1}
+ .workspace .userLine .rightsRow{max-width:45%;gap:5px}
+ .workspace .vProject .sectionHead{gap:10px}
+ #toast:not(:empty){bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media(max-width:365px){.workspace .vPulse button{gap:6px;padding:6px}.workspace .vPulse button .ic{display:none}.workspace .vLine .row button{font-size:12px}}
+
+
+/* Keep the Telegram card, console and hero in their own dark colour schemes. */
+:root[data-tone=light]{color-scheme:light;--type:#222437;--surface:#fff;--line:#dedfea;--panel:#f3f4fb;--hover:#f1f0fa;--input:#fafaff;--canvas:#f4f5fb;--muted:#656782;--lav:#6140c6;--soft:color-mix(in srgb,var(--accent) 10%,transparent)}
+:root[data-tone=light][data-accent=blue]{--lav:#1f61b6}
+:root[data-tone=light][data-accent=mint]{--lav:#126d63}
+:root[data-tone=light][data-accent=rose]{--lav:#b03059}
+[data-tone=light] body{--line:#dedfea;--dim:#636783;--green:#017968;--sky:var(--lav)}
+[data-tone=light] .workspace :is(.rail,.miniNav,.tabChooser,.pickbar,.compose,.outgoing,.bubble,.hint,.fxPanel,.fxStage,.fxCard,.roleTile,.modeRow,.cmdList button,.jumpGrid button,.authhero,.viewBox,.fxRail,.previewModes),[data-tone=light] .drawer .person{background:var(--surface);color:var(--type);border-color:var(--line)}
+[data-tone=light] :is(.workspace,.drawer) :is(h1,h2,h3,b,strong,.grant b,.person b,.who span,.metric,summary){color:var(--type)}
+[data-tone=light] :is(.workspace,.drawer) :is(p,label,.unit>div,.keys,small,.who small,.yLabels,.axisLabels span,.modelPresets button,.noteText,.content .info){color:var(--muted)}
+[data-tone=light] :is(.workspace,.drawer) :is(.railEnd,.topBar,.guestTools,.userLine,.dataTable :is(th,td),.quickLinks button,.finder kbd){border-color:var(--line)}
+[data-tone=light] :is(.workspace,.drawer) :is(input:not([type=checkbox]),textarea,select,option){background:var(--input);border-color:var(--line);color:var(--type)}
+[data-tone=light] :is(.workspace,.drawer) button:where(:not(.on,.primary,.newClip,.warn,.glass,.vBar,.bare)){background:var(--panel);border-color:var(--line);color:var(--type)}
+[data-tone=light] .workspace :is(.rail button,.miniNav button,.quickLinks button,.vPulse button,.userLine,.fileRow,.chartToggle,.flatLink),[data-tone=light] .drawer .allPages button{background:transparent;color:var(--type)}
+[data-tone=light] :is(.workspace,.drawer) button:is([aria-current],[aria-pressed=true],.current,.selected,.picked),[data-tone=light] :is(.workspace,.drawer) button:where(:not(.on,.primary,.newClip,.warn,.glass,.vBar)):hover{background:var(--soft);color:var(--lav)}
+[data-tone=light] :is(.workspace,.drawer) button.warn,[data-tone=light] :is(#drawError,.vErr,.warn,.lit,.del){color:#b32b50}
+[data-tone=light] :is(.workspace,.drawer) :is(.ok,.statusDot,.str,.add){color:#076d57}
+[data-tone=light] :is(.workspace,.drawer) .statusDot.idle{color:#995117}
+[data-tone=light] :is(.workspace,.drawer) :is(.rightsRow span,.previewMark,.ic:not(.vAlarm *),code){color:var(--lav)}
+[data-tone=light] :is(.workspace,.drawer) button:is(.primary,.on,.newClip,.glass) .ic{color:inherit}
+[data-tone=light] .workspace :is(code,.rightsRow span,.roleTile[aria-pressed=true]){background:var(--soft)}
+[data-tone=light] .workspace .roleTile[aria-pressed=true]{border-color:var(--accent)}
+[data-tone=light] .workspace .vEditor #codeArea{background:transparent;color:transparent}
+[data-tone=light] dialog.drawer{background:var(--surface);color:var(--type);border-color:var(--line);box-shadow:0 40px 90px #29264140}
+[data-tone=light] .drawer .grant input:not(:checked){background:#b4b6c8}
+[data-tone=light] .workspace #activityGraph{background-image:repeating-linear-gradient(0deg,#2928471a 0 1px,transparent 1px 25%)}
+[data-tone=light] .workspace .curve:not(.c1){color:var(--lav)}
+[data-tone=light] .workspace :is(.summaryHero,.cosmos,.viewBox .sample,.plotTip,.terminal,.fxStage){--lav:#cbbaff;--type:#f4f5fb;--muted:#c0c2d5;color:var(--type)}
+[data-tone=light] .workspace .fxStage{background:#1b1933}
+[data-tone=light] .workspace .summaryHero .statusDot{color:#6be3bc}
+[data-tone=light] .workspace .summaryHero .statusDot.idle{color:#ffb984}
+[data-tone=light] .workspace .viewBox .sample .bubble{background:#202744}
+[data-tone=light] .workspace .viewBox .sample .bubble button{background:#303657}
+[data-tone=light] .workspace .viewBox .sample .outgoing{background:#453d8d}
+[data-tone=light] .drawer .vDiff .del{color:#b32b50}
+[data-tone=light] .drawer .vDiff .add{color:#076d57}
+[data-tone=light] .workspace .vBar i+i,.vChart+.row .keys span+span:before{background:#2eb5a5}
+.workspace .vChart .vBar{justify-content:flex-start}
+.vChart+.row .keys span:first-child:before{background:var(--lav)}
+.workspace .vChart .vBar:only-child{max-width:90px}
+
+
+[data-tone=light] .workspace .fxFeature small{color:#d5c9ff}
+[data-tone=light] .workspace #nowMotion{color:#126d63}
+[data-tone=light] .workspace .fxPanel .fxGroups button.current,
+[data-tone=light] .workspace .fxPanel button.newClip,
+[data-tone=light] .workspace .fxPanel button.on{color:white;background:var(--accent);border-color:transparent}
+[data-tone=light] :is(.drawer,.workspace) b.avatar{color:white}
+[data-tone=light] .workspace .fxPanel .fxCard[aria-pressed=true]{color:var(--lav);background:var(--soft);border-color:var(--accent)}
+[data-tone=light] .workspace .fxHeroText small{color:#ded9f7}
+[data-tone=light] .workspace .plotTip{background:#202131;color:#d0d5f1}
+[data-tone=light] .workspace .plotTip b{color:#fff}
+[data-tone=light] .workspace .summaryHero .heroButtons .glass{color:white}
+[data-tone=light] .workspace .modeRow .picked{background:var(--soft);color:var(--lav)}
+[data-tone=light] body:has(.landing){--type:#fff;--muted:#cbcfe2;color:#fff}
+[data-tone=light] body:has(.landing) .stage p{color:#f5f4ff}
+
+
+</style></head><body><dialog id="drawer" aria-label="Управление"></dialog><main id="root"><div class="vSkeleton" role="status">Подключение…<i></i><i></i><i></i></div></main><dialog id="maker" aria-labelledby="mkHeading"><div class="mkWrap"><div class="mkHead"><div><small>krashBot &nbsp; / &nbsp; Анимации</small><h2 id="mkHeading">Своя анимация</h2></div><button type="button" data-mk="close" aria-label="Закрыть редактор">✕</button></div><div class="mkGrid"><div><div class="mkPreview"><div class="mkLine"><small>В Telegram</small><button type="button" data-mk="play" id="mkPlay">Пауза</button></div><div class="mkSpeech"><div class="demoMsg" id="mkView" aria-label="Предпросмотр сообщения"></div><span>krashBot &nbsp; ✓✓</span></div><div class="mkLine"><span id="mkCount" class="mkTime"></span><span id="mkTiming" class="mkTime"></span></div><div class="mkProgress"><i id="mkProgress"></i></div></div><label>Название<input id="mkName" autocomplete="off" placeholder="Например, Неоновый дождь" maxlength="32"></label><label>Скорость в боте<select id="mkSpeed"><option value="1150">Бодро · 1,15 с</option><option value="1500">Плавно · 1,5 с</option><option value="2100">Спокойно · 2,1 с</option></select></label><div class="mkSmall">Метка <b>{статус}</b> заменяется на текущий этап ответа. В Telegram интервалы могут увеличиваться.</div></div><div><div class="mkLine"><strong>Кадры</strong><div class="mkActions"><button type="button" data-mk="view" id="mkMode" class="mkTweak">Все строки</button></div></div><div id="mkSingle"><div class="mkStrip" id="mkStrip" aria-label="Выбор кадра"></div><label><span class="mkTitle"><span id="mkLabel">Текст кадра</span><small id="mkLength"></small></span><input id="mkInput" autocomplete="off" spellcheck="false" placeholder="✦ {статус}"></label><div class="mkActions mkBadges" id="mkSymbols"></div><div class="mkActions mkTools"><button type="button" data-mk="add">＋ Кадр</button><button type="button" data-mk="dupe">Дубль</button><button type="button" data-mk="prev" aria-label="Сдвинуть влево">←</button><button type="button" data-mk="next" aria-label="Сдвинуть вправо">→</button><button type="button" data-mk="del" class="danger">Убрать</button></div></div><div id="mkBulk" hidden><label>Каждая строка — отдельный кадр<textarea id="mkLines" rows="7" spellcheck="false" placeholder="○ {статус}&#10;● {статус}"></textarea></label><div class="mkSmall">От 2 до 24 строк, до 72 символов в каждой.</div></div><div class="mkTitle">Собрать из фразы</div><div class="mkSmall">Замени все кадры одним движением. Можно отменить.</div><label><input id="mkPhrase" aria-label="Фраза для генератора" placeholder="Пишу ответ" value="Пишу ответ" maxlength="36"></label><div class="mkActions"><button type="button" data-mk="type">Печать</button><button type="button" data-mk="wave">Волна</button><button type="button" data-mk="spark">Искра</button><button type="button" data-mk="undo">Отменить</button></div></div></div><div class="mkError" id="mkError" role="alert"></div></div><div class="mkFooter"><div class="mkSmall" id="mkNotice"></div><div class="mkActions"><button type="button" data-mk="copy" id="mkCopy">Сохранить копию</button><button type="button" data-mk="save" class="mkPrimary" id="mkSave">Сохранить</button></div></div></dialog><dialog id="modal"></dialog><div id="toast" role="status"></div><noscript>Для работы нужен JavaScript.</noscript><script>
 'use strict';
 const offlineDemo=false;
 const $=id=>document.getElementById(id),root=$('root'),modal=$('modal'),enc=x=>new TextEncoder().encode(x),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),tabs=['Обзор','Telegram','Сервисы ИИ','Ответы','Память','Чат','Команды'];
 let token=offlineDemo ? null : location.hash.slice(1)||sessionStorage.krash,first=!!location.hash,state,tab=0,timer,polling,busy=false,expires;
-const connectFirst=first&&new URLSearchParams(location.search).get('connect')==='1';const motionDemo=new URLSearchParams(location.search).get('motions');const isPreview=offlineDemo||(location.search==='?demo=1'||/^(?:[1-9]|[1-4][0-9]|50)$/.test(motionDemo||''))&&!first;if(!isPreview)history.replaceState(null,'','/');
+const connectFirst=first&&new URLSearchParams(location.search).get('connect')==='1';const motionDemo=new URLSearchParams(location.search).get('motions');const isPreview=offlineDemo||(location.search==='?demo=1'||/^(?:[1-9]|[1-5][0-9]|60)$/.test(motionDemo||''))&&!first;if(!isPreview)history.replaceState(null,'','/');
 function toast(s){$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',4600)}
-async function post(box){if(offlineDemo)throw Error("Демо без сети");let r=await fetch('/api/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({box}),cache:'no-store',signal:AbortSignal.timeout(30000)});if(r.status===401){welcome();throw Error('Ссылка использована или устарела. Отправь /web ещё раз.')}if(!r.ok)throw Error('Нет связи с сервером. Обнови страницу.');return r.json()}
-async function api(op,args={}){if(isPreview)throw Error('Войди через Telegram для этого действия');let [sid,h]=token.split('.'),key=await crypto.subtle.importKey('raw',new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),'AES-GCM',false,['encrypt','decrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),body=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc('in'+sid)},key,enc(JSON.stringify({op,...args}))),res=await post(sid+'.'+btoa(String.fromCharCode(...iv,...new Uint8Array(body)))),buf=Uint8Array.from(atob(res.box),x=>x.charCodeAt(0)),out=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:new Uint8Array([...enc('out'+sid),...iv])},key,buf.slice(12))));if(out.error)throw Error(out.error);return out}
+// Only explicitly marked transport failures can be retried. API errors are final.
+const transportError=()=>Object.assign(Error('Нет связи с сервером. Проверь подключение.'),{transport:true})
+async function post(box){
+ if(isPreview)throw Error('Демо без сети')
+ let response
+ try{
+    response=await fetch('/api/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({box}),cache:'no-store',signal:AbortSignal.timeout(30000)})
+ }catch{throw transportError()}
+ if(response.status===401){welcome();throw Error('Ссылка использована или устарела. Отправь /web ещё раз.')}
+ if(!response.ok){
+    if([502,503,504].includes(response.status))throw transportError()
+    throw Error('Запрос отклонён. Код '+response.status+'.')
+ }
+ try{return await response.json()}catch{throw transportError()}
+}
+async function pollStatus(id){
+ for(let attempt=0;;attempt++){
+   try{return await api('status')}
+   catch(e){
+      if(!e.transport||attempt>=2||!token||id!==epoch)throw e
+      await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)))
+      if(!token||id!==epoch)throw e
+   }
+ }
+}
+
+async function api(op,args={}){if(isPreview)throw Error('Войди через Telegram для этого действия');const auth=token;let [sid,h]=token.split('.'),key=await crypto.subtle.importKey('raw',new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),'AES-GCM',false,['encrypt','decrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),body=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc('in'+sid)},key,enc(JSON.stringify({op,...args}))),res=await post(sid+'.'+btoa(String.fromCharCode(...iv,...new Uint8Array(body)))),buf=Uint8Array.from(atob(res.box),x=>x.charCodeAt(0)),out=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:new Uint8Array([...enc('out'+sid),...iv])},key,buf.slice(12))));if(auth!==token)throw Error('Сеанс завершён');if(out.error)throw Error(out.error);return out}
 const btn=(a,t,id='',value='',c='')=>'<button type="button" class="'+c+'" data-a="'+a+'" data-id="'+esc(id)+'" data-v="'+esc(value)+'">'+esc(t)+'</button>',options=(o,v)=>Object.entries(o).map(([k,t])=>'<option value="'+esc(k)+'" '+(k==v?'selected':'')+'>'+esc(t)+'</option>').join(''),form=(a,id,fields,label)=>'<form autocomplete="off" data-a="'+a+'" data-id="'+esc(id)+'" class="row">'+fields+'<button class="on">'+label+'</button></form>',field=(p,type='text',name='value',extra='')=>'<input required type="'+type+'" name="'+name+'" placeholder="'+p+'" aria-label="'+p+'" '+extra+'>',row=(a,b)=>'<div class="row between"><div>'+a+'</div><div class="row">'+b+'</div></div>',section=(title,s)=>'<section><h2>'+esc(title)+'</h2>'+s+'</section>';
 
-function accounts(){return section('Аккаунты Telegram','<p>Каждый подключённый аккаунт получает полный доступ к панели через /web. Пауза останавливает команды .ai. Чтобы отозвать доступ, отключи аккаунт.</p>'+state.users.map(([id,online,on],i)=>row(esc(id)+(i?' · Администратор':' · Владелец')+'<br><small class="'+(online?'ok':'')+'">'+(online?'В сети':'Нет связи')+(on?'':' · Пауза')+'</small>',i?btn('pause',on?'Пауза':'Включить',id)+btn('unlink','Отключить',id,'','warn'):'')).join('')+'<hr>'+btn('pair','Подключить по QR','','','on'))}
+function accounts(){return section('Аккаунты Telegram','<p>Подключённый аккаунт получает доступ администратора через /web. Гости и серверные задачи доступны только владельцу. Пауза останавливает команды .ai. Чтобы отозвать доступ, отключи аккаунт.</p>'+state.users.map(([id,online,on],i)=>row(esc(id)+(i||!ownerUI()?' · Администратор':' · Владелец')+'<br><small class="'+(online?'ok':'')+'">'+(online?'В сети':'Нет связи')+(on?'':' · Пауза')+'</small>',i?btn('pause',on?'Пауза':'Включить',id)+btn('unlink','Отключить',id,'','warn'):'')).join('')+(ownerUI()?'<hr>'+btn('pair','Подключить по QR','','','on'):''))}
 
 function services(){return '<details><summary>＋ Добавить сервис</summary>'+section('Новый сервис','<p>Используй только доверенный адрес API. Ключи будут отправляться этому сервису.</p>'+form('service','',field('Название','text','value','maxlength="32"')+'<select aria-label="Протокол" name="kind">'+options(state.formats)+'</select>'+field('https://api.openai.com/v1','url','url','pattern="https://.*"'),'Добавить'))+'</details>'+state.services.map(s=>{let i=s.id;return '<section>'+row('<h2>'+esc(s.name)+'</h2><small>'+esc(state.formats[s.kind])+' · '+esc(s.url)+'</small>',btn('toggle',s.enabled?'Выключить':'Включить',i,'',s.enabled?'':'on'))+'<hr><h3>Ключи API</h3>'+s.keys.map(([k,label])=>row(esc(label),k==='key:'+i?'<b>Основной</b>':btn('swap','Сделать основным',i,k)+btn('deleteKey','Удалить',i,k,'warn'))).join('')+form('key',i,field('Новый ключ','password','value','maxlength="4000" autocomplete="new-password"'),'Добавить ключ')+'<hr>'+row('<h3>Модели</h3>',btn('discover','Получить список',i))+'<div id="found'+i+'"></div>'+s.models.map(m=>'<div class="row">'+btn('active',(state.active==m.id?'✓ ':'')+m.name,m.id,'',state.active==m.id?'on':'')+'<details><summary>'+esc(m.alias?'@'+m.alias:'Псевдоним')+'</summary>'+form('alias',m.id,field('Имя или - для сброса','text','value','maxlength="25"'),'Сохранить')+'</details></div>').join('')+form('model',i,field('ID модели','text','value','maxlength="150"'),'Добавить модель')+'</section>'}).join('')}
 
-function memory(){return section('Последние записи · до 100',state.facts.map(([id,scope,body])=>row('<small>'+esc(scope)+'</small><div class="wrap">'+esc(body)+'</div>',btn('forget','Забыть',id,'','warn'))).join('<hr>')||'<p>Записей пока нет.</p>')}
+function memory(){return section('Последние записи · до 100',state.facts.map(([id,scope,body])=>row('<small>'+esc(scope)+'</small><div class="wrap">'+esc(body)+'</div>',(state.v2?act('v-fact','Изменить','pen',id):'')+btn('forget','Забыть',id,'','warn'))).join('<hr>')||'<p>Записей пока нет.</p>')}
 function pairView(p){clearTimeout(polling);if(p.status==='done'||p.status==='expired'||!p.status){modal.close();modal.innerHTML='';toast(p.status==='done'?'Аккаунт добавлен':'Подключение завершилось. Попробуй ещё раз.');polling=setTimeout(()=>run('state'),500);return}
 let body='<p>Подключаемся…</p>';if(p.status==='qr')body='<p>Telegram → Настройки → Устройства → Подключить устройство. Сканируй только со своего аккаунта. Он получит полный доступ к панели.</p><canvas id="qr"></canvas>';if(p.status==='password')body=form('password','',field('Облачный пароль Telegram','password'),'Продолжить');if(p.status==='confirm')body='<p>Проверь ID. Этот аккаунт получит доступ к сервисам, памяти и управлению аккаунтами.</p>'+btn('accept','Подключить '+p.uid,p.uid,'','on');modal.innerHTML='<h2>Подключение администратора</h2>'+body+'<hr>'+btn('cancel','Отмена');if(!modal.open)modal.showModal();if(p.status==='qr'){let q=$('qr'),c=q.getContext('2d');q.width=q.height=p.matrix.length*6;c.fillStyle='white';c.fillRect(0,0,q.width,q.height);c.fillStyle='black';p.matrix.forEach((s,y)=>[...s].forEach((b,x)=>{if(b==='1')c.fillRect(x*6,y*6,6,6)}))}if(['connecting','qr'].includes(p.status))polling=setTimeout(()=>run('poll'),1800)}
 
-async function run(op,args={}){if(busy)return;if(op==='tab'){if(!canLeave())return;tab=Number(args.id);closeStudio();window.scrollTo(0,0);render();if(!isPreview&&(tab===7||tab===8))serverOp(tab===7?'status':'info');return}
-let ask={accept:'Предоставить этому аккаунту полный доступ к администрированию?',forget:'Удалить эту запись из памяти?',unlink:'Завершить подключение этого аккаунта?',deleteKey:'Удалить резервный ключ?',swap:'Заменить основной ключ резервным?',logout:'Завершить сеанс панели?',toggle:'Изменить состояние сервиса?'};if(ask[op]&&!confirm(ask[op]))return;
+async function run(op,args={}){if(busy)return;if(op==='tab'){if(!canLeave())return;tab=Number(args.id);closeStudio();window.scrollTo(0,0);render();if(!isPreview&&needGallery&&tab===18)syncVisiblePage(true);if(!isPreview&&(tab===7||tab===8))serverOp(tab===7?'status':'info');return}
+let ask={accept:'Подключить аккаунт как администратора?',forget:'Удалить эту запись из памяти?',unlink:'Завершить подключение этого аккаунта?',deleteKey:'Удалить резервный ключ?',swap:'Заменить основной ключ резервным?',logout:'Завершить сеанс панели?',toggle:'Изменить состояние сервиса?'};if(ask[op]&&!confirm(ask[op]))return;
 busy=true;document.querySelectorAll('button:enabled').forEach(b=>{b.dataset.suspended='1';b.disabled=true});try{let out=await api(op,args);if(op==='logout')return welcome();if(['pair','poll','password','accept'].includes(op))return pairView(out);if(op==='cancel'){clearTimeout(polling);modal.close();modal.innerHTML=''}if(op==='discover'){let box=$('found'+args.id);box.innerHTML=out.list.length?form('model',args.id,'<select aria-label="Доступные модели" name="value">'+options(Object.fromEntries(out.list.map(x=>[x,x])))+'</select>','Добавить'):'<p>Сервис не вернул моделей.</p>';return}state=out;render();if(op!=='state'&&op!=='cancel')toast('Готово')}
 catch(e){if(op==='logout')welcome();if(modal.open)modal.querySelector('h2').textContent='Ошибка подключения. Отмени и повтори.';toast(e.message)}finally{busy=false;document.querySelectorAll('button:disabled').forEach(b=>{if(b.dataset.suspended){b.disabled=false;delete b.dataset.suspended}})}}
 
@@ -393,8 +603,8 @@ const icon=k=>'<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="'
 let lines=[],draft='',chain=null,working=false,epoch=0,attachment=null,searching=false,phase='',demoIndex=0,moreDemo=false;
 const examples=[['.ai Как запомнить больше за вечер?','Разбей вечер на три коротких блока.','25 минут на тему, 5 минут на перерыв. В конце закрой конспект и объясни главное своими словами.','Утром проверь себя с помощью трёх вопросов, не заглядывая в записи.'],['.ai Почему небо голубое?','Всё дело в рассеянии света.','Воздух сильнее рассеивает короткие волны видимого света. Поэтому со всех сторон к нам приходит больше голубого света.','На закате свет проходит через больший слой воздуха, и мы видим тёплые оттенки.'],['.ai Как начать проект?','Выбери один проверяемый результат.','Например, для бота это первый ответ на команду. Сделай его, проверь и только потом добавляй остальные функции.','Следующим шагом проверь, что увидит пользователь при ошибке соединения.']];
 function demo(full=false){let [q,title,a,extra]=examples[demoIndex];return '<div class="outgoing">'+esc(q)+'<span>✓✓</span></div><div class="bubble"><div class="by">через @krashcodeBot</div><h3>'+esc(title)+'</h3><p>'+esc(a+(moreDemo?' '+extra:''))+'</p>'+fold('log','Ход работы · 2','Первый текст · 0,6 с\nОтвет модели · 2,4 с')+fold('star','Запрос',q.slice(4))+'<div class="mini '+(full?'full':'')+'">'+(full?btn('sample','↻ Повторить')+btn('eraseSample','⌫ Очистить')+btn('expandSample','↳ Продолжить')+btn('foldSample','☷ Лог'): '<button type="button" data-a="sample" title="Другой пример" aria-label="Другой пример">↻</button><button type="button" data-a="expandSample" title="Продолжить" aria-label="Продолжить">→</button><button type="button" data-a="foldSample" title="Ещё" aria-label="Ещё">⋯</button>')+'</div><small>Демо · 2,4 с · ↑ 128 ↓ 46</small></div>'}
-function welcome(){closeStudio();if(maker.open)maker.close();clearInterval(mkTime);clearInterval(phaseTimer);clearInterval(motionTimer);fxCursor=-1;preferredFile='';clearTimeout(boxTimer);dropFiles();boxData={};preset={};mode='text';midChoice='';boxRun=boxResult=boxError='';clearTimeout(polling);clearTimeout(expires);modal.close();modal.innerHTML='';token=state=null;sessionStorage.removeItem('krash');sessionStorage.removeItem('until');lines=[];attachment=null;draft='';chain=null;working=false;epoch++;tab=0;
-root.className='';root.innerHTML='<header>'+brand+'<span class="server" id="health">Проверяем связь…</span></header><div class="landing"><div class="pitch"><span class="tag">'+icon('star')+' Личная панель</span><h1>Твой ИИ<br><em>в Telegram</em></h1><p>Задавай вопросы, разбирай файлы и переключай модели. Вход через подключённый аккаунт Telegram.</p><a class="signin" href="https://t.me/krashcodeBot?start=panel" rel="noreferrer">'+icon('tg')+'Войти через Telegram<span class="arr">'+icon('arr')+'</span></a><div class="instructions">Или отправь боту <button type="button" data-a="copyWeb" aria-label="Скопировать команду /web">/web '+icon('copy')+'</button></div><a class="previewLink" href="https://t.me/krashcodeBot?start=connect" rel="noreferrer">Подключить ChatGPT через Telegram ↗</a><a class="previewLink" href="/?demo=1">Посмотреть демо панели →</a><a class="previewLink" href="/?motions=11">50 анимаций и редактор →</a><details class="info helper"><summary>Как войти с другого устройства?</summary>Отправь /web боту, скопируй адрес кнопки из ответа и открой его в адресной строке своего браузера в течение двух минут. Никому не передавай ссылку.</details></div><div class="stage">'+orbits+'<div class="sample"><div id="sample">'+demo()+'</div><div class="caption">Интерактивный пример · нажми → для продолжения</div></div></div></div><div class="footer"><span class="sec">'+icon('lock')+' Одноразовая ссылка действует 2 минуты</span><a href="https://t.me/krashcodeBot" rel="noreferrer">@krashcodeBot ↗</a></div>';
+function welcome(){resetWorkbench();closeStudio();if(maker.open)maker.close();clearInterval(mkTime);clearInterval(phaseTimer);clearInterval(motionTimer);fxCursor=-1;preferredFile='';clearTimeout(boxTimer);dropFiles();boxData={};preset={};mode='text';midChoice='';boxRun=boxResult=boxError='';clearTimeout(polling);clearTimeout(expires);modal.close();modal.innerHTML='';token=state=null;sessionStorage.removeItem('krash');sessionStorage.removeItem('until');lines=[];attachment=null;draft='';chain=null;working=false;epoch++;tab=0;
+root.className='';root.innerHTML='<header>'+brand+'<span class="server" id="health">Проверяем связь…</span></header><div class="landing"><div class="pitch"><span class="tag">'+icon('star')+' Личная панель</span><h1>Твой ИИ<br><em>в Telegram</em></h1><p>Задавай вопросы, разбирай файлы и переключай модели. Вход через подключённый аккаунт Telegram.</p><a class="signin" href="https://t.me/krashcodeBot?start=panel" rel="noreferrer">'+icon('tg')+'Войти через Telegram<span class="arr">'+icon('arr')+'</span></a><div class="instructions">Или отправь боту <button type="button" data-a="copyWeb" aria-label="Скопировать команду /web">/web '+icon('copy')+'</button></div><a class="previewLink" href="https://t.me/krashcodeBot?start=connect" rel="noreferrer">Подключить ChatGPT через Telegram ↗</a><a class="previewLink" href="/?demo=1">Посмотреть демо панели →</a><a class="previewLink" href="/?motions=11">Анимации и редактор →</a><details class="info helper"><summary>Как войти с другого устройства?</summary>Отправь /web боту, скопируй адрес кнопки из ответа и открой его в адресной строке своего браузера в течение двух минут. Никому не передавай ссылку.</details></div><div class="stage">'+orbits+'<div class="sample"><div id="sample">'+demo()+'</div><div class="caption">Интерактивный пример · нажми → для продолжения</div></div></div></div><div class="footer"><span class="sec">'+icon('lock')+' Одноразовая ссылка действует 2 минуты</span><a href="https://t.me/krashcodeBot" rel="noreferrer">@krashcodeBot ↗</a></div>';
 paintLanding();let connection=ok=>{if($('health')){$('health').textContent=ok?'Сервер доступен':'Нет связи';$('health').classList.toggle('offline',!ok)}};post('health').then(x=>connection(x.ready)).catch(()=>connection(false))}
 
 function activeModel(){for(let s of state.services){let m=s.models.find(x=>x.id==state.active);if(m)return {model:m.name,service:s.name,enabled:s.enabled}}return {model:'Выбери модель',service:'Нет активной модели'}}
@@ -403,18 +613,18 @@ function activeModel(){for(let s of state.services){let m=s.models.find(x=>x.id=
 const motionBook=[["Сканер",["█▓▒░···  Пишу ответ","▓█▓▒░··  Пишу ответ","▒▓█▓▒░·  Пишу ответ","░▒▓█▓▒░  Пишу ответ","·░▒▓█▓▒  Пишу ответ","··░▒▓█▓  Пишу ответ","···░▒▓█  Пишу ответ","··░▒▓█▓  Пишу ответ","·░▒▓█▓▒  Пишу ответ","░▒▓█▓▒░  Пишу ответ","▒▓█▓▒░·  Пишу ответ","▓█▓▒░··  Пишу ответ"]],["Машинка",["П▎","Пи▎","Пиш▎","Пишу▎","Пишу ▎","Пишу о▎","Пишу от▎","Пишу отв▎","Пишу отве▎","Пишу ответ▎","Пишу ответ▎","Пишу ответ ","Пишу ответ▎","Пишу от▎","Пишу▎","П▎"]],["Эквалайзер",["Пишу ответ  ▁▄█▄▂▁▁","Пишу ответ  ▆▂▇▁▃█▆","Пишу ответ  ▅▃▇▆▂▇▅","Пишу ответ  ▄▂▄▅▁▇▄","Пишу ответ  ▂▁▁▄█▄▂","Пишу ответ  ▃█▆▂▇▁▃","Пишу ответ  ▂▇▅▃▇▆▂","Пишу ответ  ▁▇▄▂▄▅▁","Пишу ответ  █▄▂▁▁▄█","Пишу ответ  ▇▁▃█▆▂▇","Пишу ответ  ▇▆▂▇▅▃▇","Пишу ответ  ▄▅▁▇▄▂▄"]],["Дешифратор",["П0X2 719Ж3  ▫","Пи0X Λ719Ж  ▫","Пиш0 2Λ719  ▫","Пишу X2Λ71  ▫","Пишу 0X2Λ7  ▫","Пишу о0X2Λ  ▫","Пишу от0X2  ▫","Пишу отв0X  ▫","Пишу отве0  ▫","Пишу ответ  ▫","Пишу ответ  ✓","Пишу ответ  ✓","Пишу ответ  ✓","Пишу ответ  ✓","Пишу ответ  ✓"]],["Комета",["Пишу ответ  ✦·······•✧","Пишу ответ  ✧✦·······•","Пишу ответ  •✧✦·······","Пишу ответ  ·•✧✦······","Пишу ответ  ··•✧✦·····","Пишу ответ  ···•✧✦····","Пишу ответ  ····•✧✦···","Пишу ответ  ·····•✧✦··","Пишу ответ  ······•✧✦·","Пишу ответ  ·······•✧✦"]],["Створки",["›  Пишу ответ  ‹","››  Пишу ответ  ‹‹","›››  Пишу ответ  ‹‹‹","››››  Пишу ответ  ‹‹‹‹","›››››  Пишу ответ  ‹‹‹‹‹","››››››  Пишу ответ  ‹‹‹‹‹‹","›››››  Пишу ответ  ‹‹‹‹‹","››››  Пишу ответ  ‹‹‹‹","›››  Пишу ответ  ‹‹‹","››  Пишу ответ  ‹‹"]],["Шёлк",["Пишу ответ  ⣀⣤⣶⣿⣿⡿⠿⠛⠉⠁","Пишу ответ  ⣤⣶⣿⣿⡿⠿⠛⠉⠁⣀","Пишу ответ  ⣶⣿⣿⡿⠿⠛⠉⠁⣀⣤","Пишу ответ  ⣿⣿⡿⠿⠛⠉⠁⣀⣤⣶","Пишу ответ  ⣿⡿⠿⠛⠉⠁⣀⣤⣶⣿","Пишу ответ  ⡿⠿⠛⠉⠁⣀⣤⣶⣿⣿","Пишу ответ  ⠿⠛⠉⠁⣀⣤⣶⣿⣿⡿","Пишу ответ  ⠛⠉⠁⣀⣤⣶⣿⣿⡿⠿","Пишу ответ  ⠉⠁⣀⣤⣶⣿⣿⡿⠿⠛","Пишу ответ  ⠁⣀⣤⣶⣿⣿⡿⠿⠛⠉"]],["Орбита",["◐  Пишу ответ  ◑","◓  Пишу ответ  ◒","◑  Пишу ответ  ◐","◒  Пишу ответ  ◓","◐  Пишу ответ  ◑","◓  Пишу ответ  ◒","◑  Пишу ответ  ◐","◒  Пишу ответ  ◓"]],["Созвездие",["✧  ·  ˚  Пишу ответ  ˚  ·  ✧","·  ✦  ·  Пишу ответ  ·  ˚  ·","˚  ·  ✧  Пишу ответ  ✧  ·  ˚","·  ˚  ·  Пишу ответ  ·  ✦  ·","✧  ·  ˚  Пишу ответ  ˚  ·  ✧","·  ✦  ·  Пишу ответ  ·  ˚  ·","˚  ·  ✧  Пишу ответ  ✧  ·  ˚","·  ˚  ·  Пишу ответ  ·  ✦  ·","✧  ·  ˚  Пишу ответ  ˚  ·  ✧","·  ✦  ·  Пишу ответ  ·  ˚  ·","˚  ·  ✧  Пишу ответ  ✧  ·  ˚","·  ˚  ·  Пишу ответ  ·  ✦  ·"]],["Из центра",["···· о····","···у от···","··шу отв··","·ишу отве·","Пишу ответ","Пишу ответ","Пишу ответ","Пишу ответ","Пишу ответ","Пишу ответ","·ишу отве·","··шу отв··","···у от···","···· о····"]],["Бегущий акцент",["Пишу ответ","ПИшу ответ","пИШу ответ","пиШУ ответ","пишУ ответ","пишу Ответ","пишу ОТвет","пишу оТВет","пишу отВЕт","пишу отвЕТ","пишу отвеТ","пишу ответ"]],["Печать курсором",["▋··· ····· ","П▋·· ····· ","Пи▋· ····· ","Пиш▋ ····· ","Пишу▋····· ","Пишу ▋···· ","Пишу о▋··· ","Пишу от▋·· ","Пишу отв▋· ","Пишу отве▋ ","Пишу ответ ","Пишу ответ▏","Пишу ответ ","Пишу ответ "]],["Иней",["❄·✧· ·✧·✧·","П❄✧· ·✧·✧·","Пи❄· ·✧·✧·","Пиш❄ ·✧·✧·","Пишу ·✧·✧·","Пишу ❄✧·✧·","Пишу о❄·✧·","Пишу от❄✧·","Пишу отв❄·","Пишу отве❄","Пишу ответ","Пишу ответ"]],["Два потока",["П››› ‹‹‹‹т","Пи›› ‹‹‹ет","Пиш› ‹‹вет","Пишу ‹твет","Пишу ответ","Пишу ответ","Пишу ответ","Пишу ответ","Пишу ответ","Пишу ‹твет","Пиш› ‹‹вет","Пи›› ‹‹‹ет"]],["Подсветка",["‹П›ишу ответ","П‹И›шу ответ","Пи‹Ш›у ответ","Пиш‹У› ответ","Пишу ответ","Пишу ‹О›твет","Пишу о‹Т›вет","Пишу от‹В›ет","Пишу отв‹Е›т","Пишу отве‹Т›","Пишу ответ","Пишу ответ"]],["Радиосигнал",["•−∙– −∙–•−","П•−∙ •−∙–•","Пи•− –•−∙–","Пиш• ∙–•−∙","Пишу −∙–•−","Пишу •−∙–•","Пишу о•−∙–","Пишу от•−∙","Пишу отв•−","Пишу отве•","Пишу ответ","Пишу ответ"]],["Расфокус",["П▒▓░ ▓░▒▓░","Пиш▒ ░▒▓░▒","Пишу ▒▓░▒▓","Пишу от▒▓░","Пишу отве▒","Пишу ответ","Пишу ответ","Пишу ответ","Пишу отве▓","Пишу от▒▓░","Пишу ░▒▓░▒","Пиш▓ ▒▓░▒▓"]],["Пружина",["Пишу ответ.","Пишу  ответ..","Пишу   ответ...","Пишу    ответ..","Пишу     ответ.","Пишу      ответ.","Пишу     ответ..","Пишу    ответ...","Пишу   ответ..","Пишу  ответ."]],["Сборка",["____ _____","__ш_ _____","__ш_ __в__","__шу __в__","__шу о_в__","П_шу о_в__","П_шу о_в_т","П_шу о_вет","П_шу ответ","Пишу ответ","Пишу ответ","Пишу ответ"]],["Пиксельный луч",["▒░░░ ░░░░░","█▒░░ ░░░░░","П█▒░ ░░░░░","Пи█▒ ░░░░░","Пиш█ ░░░░░","Пишу ▒░░░░","Пишу █▒░░░","Пишу о█▒░░","Пишу от█▒░","Пишу отв█▒","Пишу отве█","Пишу ответ","Пишу ответ","Пишу ответ"]],["Северное сияние",["Пишу ответ  ⣦⣶⣷⣷⣦⣄⣄⣤⣦","Пишу ответ  ⣶⣶⣶⣶⣦⣀⣄⣦⣶","Пишу ответ  ⣷⣷⣶⣦⣤⣄⣄⣦⣿","Пишу ответ  ⣿⣿⣦⣤⣤⣤⣤⣶⣿","Пишу ответ  ⣷⣷⣦⣄⣄⣤⣦⣶⣷","Пишу ответ  ⣶⣶⣦⣀⣄⣦⣶⣶⣶","Пишу ответ  ⣶⣦⣤⣄⣄⣦⣷⣷⣶","Пишу ответ  ⣦⣤⣤⣤⣤⣦⣿⣷⣦","Пишу ответ  ⣦⣄⣄⣤⣦⣶⣷⣷⣦","Пишу ответ  ⣦⣀⣀⣦⣶⣶⣶⣶⣤","Пишу ответ  ⣤⣄⣄⣦⣷⣷⣶⣦⣤","Пишу ответ  ⣤⣤⣤⣦⣿⣷⣦⣤⣤","Пишу ответ  ⣄⣤⣦⣶⣷⣷⣦⣄⣄","Пишу ответ  ⣀⣦⣶⣶⣶⣶⣤⣀⣄","Пишу ответ  ⣄⣦⣷⣷⣶⣦⣤⣄⣄","Пишу ответ  ⣤⣦⣿⣷⣦⣤⣤⣤⣤"]],["Пульсар",["·  Пишу ответ  ·","∘  Пишу ответ  ∘","○  Пишу ответ  ○","◉  Пишу ответ  ◉","✦  Пишу ответ  ✦","✺  Пишу ответ  ✺","✹  Пишу ответ  ✹","✷  Пишу ответ  ✷","✧  Пишу ответ  ✧","◌  Пишу ответ  ◌","○  Пишу ответ  ○","∘  Пишу ответ  ∘"]],["Лазер",["◆◇▫──────  Пишу ответ","◇◆◇▫─────  Пишу ответ","▫◇◆◇▫────  Пишу ответ","─▫◇◆◇▫───  Пишу ответ","──▫◇◆◇▫──  Пишу ответ","───▫◇◆◇▫─  Пишу ответ","────▫◇◆◇▫  Пишу ответ","─────▫◇◆◇  Пишу ответ","──────▫◇◆  Пишу ответ","─────▫◇◆◇  Пишу ответ","────▫◇◆◇▫  Пишу ответ","───▫◇◆◇▫─  Пишу ответ","──▫◇◆◇▫──  Пишу ответ","─▫◇◆◇▫───  Пишу ответ","▫◇◆◇▫────  Пишу ответ","◇◆◇▫─────  Пишу ответ"]],["Звездопад",["⋆˙·✦  Пишу ответ  ·✧.*","˙·✦⋆  Пишу ответ  *·✧.","·✦⋆˙  Пишу ответ  .*·✧","✦⋆˙·  Пишу ответ  ✧.*·","⋆˙·✦  Пишу ответ  ·✧.*","˙·✦⋆  Пишу ответ  *·✧.","·✦⋆˙  Пишу ответ  .*·✧","✦⋆˙·  Пишу ответ  ✧.*·","⋆˙·✦  Пишу ответ  ·✧.*","˙·✦⋆  Пишу ответ  *·✧.","·✦⋆˙  Пишу ответ  .*·✧","✦⋆˙·  Пишу ответ  ✧.*·"]],["Затмение",["○  ◦  Пишу ответ","◎  ·  Пишу ответ","◔  ·  Пишу ответ","◑  ·  Пишу ответ","◕  ·  Пишу ответ","●  ·  Пишу ответ","◕  ·  Пишу ответ","◐  ·  Пишу ответ","◓  ·  Пишу ответ","◌  •  Пишу ответ"]],["Спектр",["▒█▓░  Пишу ответ  ░▓█▒","▓█▒·  Пишу ответ  ·▒█▓","█▓░·  Пишу ответ  ·░▓█","█▓·░  Пишу ответ  ░·▓█","█░·░  Пишу ответ  ░·░█","▓░·▒  Пишу ответ  ▒·░▓","▒·░▓  Пишу ответ  ▓░·▒","░·▒█  Пишу ответ  █▒·░","·░▓█  Пишу ответ  █▓░·","·░█▓  Пишу ответ  ▓█░·","·▓█▓  Пишу ответ  ▓█▓·","░▓█▒  Пишу ответ  ▒█▓░"]],["Двойная орбита",["• ·∙  Пишу ответ   ·◦·"," ·∙•  Пишу ответ  · ·◦","·∙•   Пишу ответ  ◦· ·","∙• ·  Пишу ответ  ·◦· ","• ·∙  Пишу ответ   ·◦·"," ·∙•  Пишу ответ  · ·◦","·∙•   Пишу ответ  ◦· ·","∙• ·  Пишу ответ  ·◦· ","• ·∙  Пишу ответ   ·◦·"," ·∙•  Пишу ответ  · ·◦","·∙•   Пишу ответ  ◦· ·","∙• ·  Пишу ответ  ·◦· "]],["Фотон",["Пишу ответ  ✦──────◈","Пишу ответ  ─✦────◈─","Пишу ответ  ──✦──◈──","Пишу ответ  ───✦◈───","Пишу ответ  ───◈✦───","Пишу ответ  ──◈──✦──","Пишу ответ  ─◈────✦─","Пишу ответ  ◈──────✦","Пишу ответ  ─◈────✦─","Пишу ответ  ──◈──✦──","Пишу ответ  ───◈✦───","Пишу ответ  ───✦◈───","Пишу ответ  ──✦──◈──","Пишу ответ  ─✦────◈─"]],["Сверхновая",["   ·     Пишу ответ","  ∘    Пишу ответ","  ✧    Пишу ответ"," ·✦·   Пишу ответ"," ✧✹✧   Пишу ответ","✦ ✷ ✦  Пишу ответ","⋆  ✧  ⋆  Пишу ответ","˚  •  ˚  Пишу ответ","·   ·   ·  Пишу ответ"," ˚  ˚   Пишу ответ"," ∘ · ∘   Пишу ответ","  ·    Пишу ответ"]],["Каскад",["Пишу ответ  ········","Пишу ответ  ✧·······","Пишу ответ  ✦✧······","Пишу ответ  ✧✦✧·····","Пишу ответ  ·✧✦✧····","Пишу ответ  ··✧✦✧···","Пишу ответ  ···✧✦✧··","Пишу ответ  ····✧✦✧·","Пишу ответ  ·····✧✦✧","Пишу ответ  ······✧✦","Пишу ответ  ·······✧","Пишу ответ  ········"]],["Кардиограмма",["Пишу ответ  ──╱╲╱╲───","Пишу ответ  ─╱╲╱╲────","Пишу ответ  ╱╲╱╲─────","Пишу ответ  ╲╱╲─────╱","Пишу ответ  ╱╲─────╱╲","Пишу ответ  ╲─────╱╲╱","Пишу ответ  ─────╱╲╱╲","Пишу ответ  ────╱╲╱╲─","Пишу ответ  ───╱╲╱╲──","Пишу ответ  ──╱╲╱╲───","Пишу ответ  ─╱╲╱╲────","Пишу ответ  ╱╲╱╲─────"]],["Кольца",["  ●    Пишу ответ"," (●)   Пишу ответ","((●))  Пишу ответ","((○))  Пишу ответ","( ◦ )  Пишу ответ","· ○ ·  Пишу ответ","  ◦    Пишу ответ","  ·    Пишу ответ"]],["Батарея",["Пишу ответ  [▱▱▱▱▱▱]","Пишу ответ  [◧▱▱▱▱▱]","Пишу ответ  [▰▱▱▱▱▱]","Пишу ответ  [▰◧▱▱▱▱]","Пишу ответ  [▰▰▱▱▱▱]","Пишу ответ  [▰▰◧▱▱▱]","Пишу ответ  [▰▰▰▱▱▱]","Пишу ответ  [▰▰▰◧▱▱]","Пишу ответ  [▰▰▰▰▱▱]","Пишу ответ  [▰▰▰▰◧▱]","Пишу ответ  [▰▰▰▰▰▱]","Пишу ответ  [▰▰▰▰▰◧]","Пишу ответ  [▰▰▰▰▰▰]","Пишу ответ  [▰▰▰▰▰▰]"]],["Песочные часы",["▾▾▾▾▾▾  Пишу ответ  ·","▾▾▾▾▾  Пишу ответ  ▴","▾▾▾▾  Пишу ответ  ▴▴","▾▾▾  Пишу ответ  ▴▴▴","▾▾  Пишу ответ  ▴▴▴▴","▾  Пишу ответ  ▴▴▴▴▴","·  Пишу ответ  ▴▴▴▴▴▴","▾  Пишу ответ  ▴▴▴▴▴","▾▾  Пишу ответ  ▴▴▴▴","▾▾▾  Пишу ответ  ▴▴▴","▾▾▾▾  Пишу ответ  ▴▴","▾▾▾▾▾  Пишу ответ  ▴"]],["Лента",["Пишу ответ  ▸▸▸···▹▹▹","Пишу ответ  ▹▸▸▸···▹▹","Пишу ответ  ▹▹▸▸▸···▹","Пишу ответ  ▹▹▹▸▸▸···","Пишу ответ  ·▹▹▹▸▸▸··","Пишу ответ  ··▹▹▹▸▸▸·","Пишу ответ  ···▹▹▹▸▸▸","Пишу ответ  ▸···▹▹▹▸▸","Пишу ответ  ▸▸···▹▹▹▸"]],["Турбина",["⠋⠿⠏  Пишу ответ","⠙⠿⠇  Пишу ответ","⠹⠿⠦  Пишу ответ","⠸⠿⠴  Пишу ответ","⠴⠿⠸  Пишу ответ","⠦⠿⠹  Пишу ответ","⠇⠿⠙  Пишу ответ","⠏⠿⠋  Пишу ответ"]],["Пиксельный дождь",["Пишу ответ  ⠉⠀⠉⠀⠀⠒⠒","Пишу ответ  ⠒⠉⠒⠉⠉⠤⠤","Пишу ответ  ⠤⠒⠤⠒⠒⣀⣀","Пишу ответ  ⣀⠤⣀⠤⠤⠀⠀","Пишу ответ  ⠀⣀⠀⣀⣀⠉⠉","Пишу ответ  ⠉⠀⠉⠀⠀⠒⠒","Пишу ответ  ⠒⠉⠒⠉⠉⠤⠤","Пишу ответ  ⠤⠒⠤⠒⠒⣀⣀","Пишу ответ  ⣀⠤⣀⠤⠤⠀⠀","Пишу ответ  ⠀⣀⠀⣀⣀⠉⠉"]],["Сонар",["·  Пишу ответ  ◉","◦  Пишу ответ  ◎","•  Пишу ответ  ◌","◉  Пишу ответ  ○","◎  Пишу ответ  ∘","◌  Пишу ответ  ˚","○  Пишу ответ  ·","∘  Пишу ответ  ·","˚  Пишу ответ  ◦","·  Пишу ответ  •"]],["Глубина",["Пишу ответ  ▌▉█▉▋▎  ","Пишу ответ  ▎▋▉█▊▌▏ ","Пишу ответ  ▏▍▊██▋▎ ","Пишу ответ   ▎▋▉█▉▌▏","Пишу ответ   ▏▍▊██▊▍","Пишу ответ  ▏ ▏▌▉█▉▋","Пишу ответ  ▎  ▎▋▉█▊","Пишу ответ  ▌▏ ▏▍▊██","Пишу ответ  ▊▍▏ ▎▌▉█","Пишу ответ  ▉▋▎  ▍▊█","Пишу ответ  █▊▍▏ ▏▌▉","Пишу ответ  █▉▋▎  ▎▋","Пишу ответ  ▉█▉▌▏ ▏▍","Пишу ответ  ▊██▊▍▏ ▎"]],["Поезд",["Пишу ответ  ▣▤▤▤━━━━","Пишу ответ  ━▣▤▤▤━━━","Пишу ответ  ━━▣▤▤▤━━","Пишу ответ  ━━━▣▤▤▤━","Пишу ответ  ━━━━▣▤▤▤","Пишу ответ  ▤━━━━▣▤▤","Пишу ответ  ▤▤━━━━▣▤","Пишу ответ  ▤▤▤━━━━▣","Пишу ответ  ▣▤▤▤━━━━","Пишу ответ  ━▣▤▤▤━━━","Пишу ответ  ━━▣▤▤▤━━","Пишу ответ  ━━━▣▤▤▤━"]],["Кот печатает",["=^·ω·^=  Пишу ответ","/^ •ω• ^\\  Пишу ответ","=^·ω·^=  Пишу ответ","/^ •ω• ^\\  Пишу ответ","=^−ω−^=  Пишу ответ","/^ ·ω· ^\\  Пишу ответ","=^·ω·^=  Пишу ответ","/^ •ω• ^\\  Пишу ответ"]],["Понг",["Пишу ответ  ┃●·      ┃","Пишу ответ  ┃·●      ┃","Пишу ответ  ┃ ·●     ┃","Пишу ответ  ┃  ·●    ┃","Пишу ответ  ┃   ·●   ┃","Пишу ответ  ┃    ·●  ┃","Пишу ответ  ┃     ·● ┃","Пишу ответ  ┃      ·●┃","Пишу ответ  ┃      ●·┃","Пишу ответ  ┃     ●· ┃","Пишу ответ  ┃    ●·  ┃","Пишу ответ  ┃   ●·   ┃","Пишу ответ  ┃  ●·    ┃","Пишу ответ  ┃ ●·     ┃"]],["Ракета",["Пишу ответ  ➤         ","Пишу ответ  ≋➤        ","Пишу ответ  ≈≋➤       ","Пишу ответ  ·≈≋➤      ","Пишу ответ   ·≈≋➤     ","Пишу ответ    ·≈≋➤    ","Пишу ответ     ·≈≋➤   ","Пишу ответ      ·≈≋➤  ","Пишу ответ       ·≈≋➤ ","Пишу ответ        ·≈≋➤","Пишу ответ         ·≈≋","Пишу ответ          ·≈"]],["Домино",["Пишу ответ  ◩▮▮▮▮▮▮","Пишу ответ  ╱◩▮▮▮▮▮","Пишу ответ  ╱╱◩▮▮▮▮","Пишу ответ  ╱╱╱◩▮▮▮","Пишу ответ  ╱╱╱╱◩▮▮","Пишу ответ  ╱╱╱╱╱◩▮","Пишу ответ  ╱╱╱╱╱╱◩","Пишу ответ  ╱╱╱╱╱╱╱","Пишу ответ  ╱╱╱╱╱╱◩","Пишу ответ  ╱╱╱╱╱◩▮","Пишу ответ  ╱╱╱╱◩▮▮","Пишу ответ  ╱╱╱◩▮▮▮","Пишу ответ  ╱╱◩▮▮▮▮","Пишу ответ  ╱◩▮▮▮▮▮"]],["Волна океана",["Пишу ответ  ⠈⠢⣀⡠⠊⠑⢄⣀⡠⠊⠁⠀","Пишу ответ  ⠢⣀⡠⠊⠑⢄⣀⡠⠊⠁⠀⠈","Пишу ответ  ⣀⡠⠊⠑⢄⣀⡠⠊⠁⠀⠈⠢","Пишу ответ  ⡠⠊⠑⢄⣀⡠⠊⠁⠀⠈⠢⣀","Пишу ответ  ⠊⠑⢄⣀⡠⠊⠁⠀⠈⠢⣀⡠","Пишу ответ  ⠑⢄⣀⡠⠊⠁⠀⠈⠢⣀⡠⠊","Пишу ответ  ⢄⣀⡠⠊⠁⠀⠈⠢⣀⡠⠊⠑","Пишу ответ  ⣀⡠⠊⠁⠀⠈⠢⣀⡠⠊⠑⢄","Пишу ответ  ⡠⠊⠁⠀⠈⠢⣀⡠⠊⠑⢄⣀","Пишу ответ  ⠊⠁⠀⠈⠢⣀⡠⠊⠑⢄⣀⡠","Пишу ответ  ⠁⠀⠈⠢⣀⡠⠊⠑⢄⣀⡠⠊","Пишу ответ  ⠀⠈⠢⣀⡠⠊⠑⢄⣀⡠⠊⠁"]],["Сердцебиение",["♡  Пишу ответ","♥  Пишу ответ","♡  Пишу ответ","♥  Пишу ответ","❥  Пишу ответ","♡  Пишу ответ","♡  Пишу ответ","·  Пишу ответ","·  Пишу ответ","♡  Пишу ответ"]],["Пингвин",["(•◡•)  Пишу ответ","(•◡•)╱  Пишу ответ","(•◡•)╱  Пишу ответ","(−◡−)╱  Пишу ответ","(•◡•)  Пишу ответ","╲(•◡•)  Пишу ответ","╲(•◡•)  Пишу ответ","╲(−◡−)  Пишу ответ","(•◡•)  Пишу ответ","(•◡•)  Пишу ответ"]],["Шаги",["Пишу ответ  ▝       ","Пишу ответ  ·▖      ","Пишу ответ  ··▝     ","Пишу ответ  ···▖    ","Пишу ответ   ···▝   ","Пишу ответ    ···▖  ","Пишу ответ     ···▝ ","Пишу ответ      ···▖","Пишу ответ       ···","Пишу ответ        ··","Пишу ответ         ·","Пишу ответ          "]],["Фокус",["⌜Пишу ответ⌟","⌜ Пишу ответ ⌟","⌜  Пишу ответ  ⌟","⌜   Пишу ответ   ⌟","⌜    Пишу ответ    ⌟","⌜     Пишу ответ     ⌟","⌜      Пишу ответ      ⌟","⌜     Пишу ответ     ⌟","⌜    Пишу ответ    ⌟","⌜   Пишу ответ   ⌟","⌜  Пишу ответ  ⌟","⌜ Пишу ответ ⌟"]],["Ночная смена",["☾ ·  Пишу ответ  · ✧","☾ ˚  Пишу ответ  ✧ ·","☾ ⋆  Пишу ответ  ˚ ✦","☾ ✧  Пишу ответ  · ˚","☾ ✦  Пишу ответ  ⋆ ✧","☾ ✧  Пишу ответ  · ⋆","☾ ·  Пишу ответ  · ✧","☾ ˚  Пишу ответ  ✧ ·","☾ ·  Пишу ответ  ˚ ✦","☾ ⋆  Пишу ответ  · ˚","☾ ✧  Пишу ответ  ⋆ ✧","☾ ˚  Пишу ответ  · ⋆"]]];
 const motionGroups=['Первая десятка','Типографика','Свет','Ритм','Мини-сцены'];
 const motionNum=i=>String(i+1).padStart(2,'0'),motionID=i=>'fx'+motionNum(i);
-const fxIndex=v=>/^fx(0[1-9]|[1-4]\d|50)$/.test(v||'')?Number(v.slice(2))-1:-1;
+const fxIndex=v=>/^fx(0[1-9]|[1-5]\d|60)$/.test(v||'')?Number(v.slice(2))-1:-1;
 let motionTimer,fxCursor=-1,fxGroup=0,fxT=0,fxSpeed=550,fxPlay=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function initMotion(){fxCursor=fxIndex(state.values.motion);if(motionDemo&&!first&&isPreview)fxCursor=Number(motionDemo)-1;if(fxCursor<0)fxCursor=0;fxGroup=Math.floor(fxCursor/10)}
 
 const maker=$('maker'),fxMine=()=>state?.customFx||[],byFx=id=>fxMine().find(f=>f.id===id),fxText=(f,i,label='Пишу ответ')=>String(f[i%f.length]||'').replaceAll('Пишу ответ',label).replaceAll('{статус}',label);
 let mk=null,mkTime=0,mkBusy=false,phaseTimer=0;
 const mkControl=a=>maker.querySelector('[data-mk="'+a+'"]');
-function myList(){let own=fxMine();if(!$('myList'))return;let label=state.opts.motion[state.values.motion];$('nowMotion').textContent=label?(isPreview?'В демо · ':'В боте · ')+label:'';$('myList').innerHTML='<div class="mkLine"><div><b>Мои анимации</b> &nbsp;<small>'+own.length+' / 12</small><p>'+(own.length?(isPreview?'Варианты останутся здесь до обновления страницы.':'Сохранённые варианты доступны и в Telegram через /motion → Мои.'):'Начни с пустых кадров или измени любой из 50 шаблонов.')+'</p></div><div class="fxActions">'+btn('fxCreate','＋ Создать свою','','','newClip')+'</div></div>'+(own.length?'<div class="ownList">'+own.map(f=>{let active=f.id===state.values.motion;return '<div class="ownItem '+(active?'live':'')+'"><div class="mkLine"><b>'+esc(f.name)+'</b><small>'+(active?(isPreview?'✓ Выбрано':'✓ В боте'):'')+' &nbsp; '+f.frames.length+' к. · '+(f.ms/1000).toLocaleString('ru')+' с</small></div><div class="demoMsg" data-own="'+esc(f.id)+'"></div><div class="fxActions">'+btn('fxEdit','Изменить',f.id)+(active?'':btn('fxActivate',isPreview?'Выбрать':'Применить',f.id,'','on'))+btn('fxRemove','Удалить',f.id,'','warn')+'</div></div>'}).join('')+'</div>':'');paintOwn()}
+function myList(){let own=fxMine();if(!$('myList'))return;let label=state.opts.motion[state.values.motion];$('nowMotion').textContent=label?(isPreview?'В демо · ':'В боте · ')+label:'';$('myList').innerHTML='<div class="mkLine"><div><b>Мои анимации</b> &nbsp;<small>'+own.length+' / 12</small><p>'+(own.length?(isPreview?'Варианты останутся здесь до обновления страницы.':'Сохранённые варианты доступны и в Telegram через /motion → Мои.'):'Начни с пустых кадров или выбери шаблон из библиотеки.')+'</p></div><div class="fxActions">'+btn('fxCreate','＋ Создать свою','','','newClip')+'</div></div>'+(own.length?'<div class="ownList">'+own.map(f=>{let active=f.id===state.values.motion;return '<div class="ownItem '+(active?'live':'')+'"><div class="mkLine"><b>'+esc(f.name)+'</b><small>'+(active?(isPreview?'✓ Выбрано':'✓ В боте'):'')+' &nbsp; '+f.frames.length+' к. · '+(f.ms/1000).toLocaleString('ru')+' с</small></div><div class="demoMsg" data-own="'+esc(f.id)+'"></div><div class="fxActions">'+btn('fxEdit','Изменить',f.id)+(active?'':btn('fxActivate',isPreview?'Выбрать':'Применить',f.id,'','on'))+btn('fxRemove','Удалить',f.id,'','warn')+'</div></div>'}).join('')+'</div>':'');paintOwn()}
 function paintOwn(){for(let el of document.querySelectorAll('[data-own]')){let f=byFx(el.dataset.own);if(f)el.textContent=fxText(f.frames,Math.floor(fxT*fxSpeed/f.ms))}}
 function refreshMine(){myList();let s=document.querySelector('[name=motion]');if(s)s.innerHTML=options(state.opts.motion,state.values.motion);stageMotion();if(s)s.value=state.values.motion}
 async function myAction(a,id){if(busy)return;if(a==='fxCreate')return openMaker();if(a==='fxRemix')return openMaker(null,motionBook[fxCursor]);if(a==='fxLibrary')return $('myList').scrollIntoView({block:'center',behavior:fxPlay?'smooth':'instant'});let f=byFx(id);if(!f||busy)return;if(a==='fxEdit')return openMaker(f);if(a==='fxRemove'&&!confirm('Удалить «'+f.name+'»?'+(state.values.motion===id?' Включится стандартная волна.':'')))return;
-let op=a==='fxActivate'?'motion':'dropfx';busy=true;try{if(isPreview){if(op==='motion'){state.values.motion=id}else{state.customFx=fxMine().filter(q=>q.id!==id);delete state.opts.motion[id];if(state.values.motion===id)state.values.motion='beat'}}else{let data=await api(op,{value:id,id,rev:f.rev});if(!state)return;state=data}if(tab===3)refreshMine();toast(op==='motion'?(isPreview?'Выбрано в демо':'Анимация включена'):'Анимация удалена')}catch(e){toast(e.message)}finally{busy=false}}
+let op=a==='fxActivate'?'motion':'dropfx';busy=true;try{if(isPreview){if(op==='motion'){state.values.motion=id}else{state.customFx=fxMine().filter(q=>q.id!==id);delete state.opts.motion[id];if(state.values.motion===id)state.values.motion='beat'}}else{let data=await api(op,{value:id,id,rev:f.rev});if(!state)return;state=data}if((tab===3||tab===24))refreshMine();toast(op==='motion'?(isPreview?'Выбрано в демо':'Анимация включена'):'Анимация удалена')}catch(e){toast(e.message)}finally{busy=false}}
 function openMaker(f,template){if(mkBusy||maker.open)return;let frames=f?[...f.frames]:template?template[1].map(t=>t.replaceAll('Пишу ответ','{статус}')):['',''];mk={id:f?.id,rev:f?.rev,frames,at:0,t:0,bulk:false,playing:!!(f||template)&&fxPlay,undo:[],changed:false};$('mkName').value=f?.name||(template?template[0]+' · ремикс':'');$('mkSpeed').value=String(f?.ms||1150);$('mkHeading').textContent=f?'Изменить анимацию':template?'Из шаблона':'Своя анимация';$('mkCopy').hidden=!f;$('mkPhrase').value='Пишу ответ';$('mkError').textContent='';$('mkNotice').textContent=isPreview?'Демо · сохранится до обновления страницы.':f&&state.values.motion===f.id?'Анимация уже включена. Сохранение обновит её и в боте.':'Видно администраторам. Включение отдельно, через «Применить».';$('mkSymbols').innerHTML=['{статус}','✧','✦','●','◌','▰','▱','♡'].map(c=>'<button type="button" data-mk="insert">'+c+'</button>').join('');clearInterval(motionTimer);maker.showModal();mkDraw();maker.scrollTop=0;$('mkName').focus({preventScroll:true})}
 function mkRender(){if(!mk)return;let duration=Number($('mkSpeed').value),n=mk.frames.length;mk.t=(mk.t+n)%n;$('mkView').textContent=fxText(mk.frames,mk.t)||'…';$('mkCount').textContent='Кадр '+(1+mk.t)+' / '+n;$('mkTiming').textContent=(n*duration/1000).toLocaleString('ru')+' с за цикл';$('mkProgress').style.width=100*(mk.t+1)/n+'%';$('mkPlay').textContent=mk.playing?'Ⅱ Пауза':'▷ Смотреть'}
 function mkRun(){clearInterval(mkTime);if(!mk)return;mkRender();if(mk.playing&&!document.hidden)mkTime=setInterval(()=>{if(!mk||!maker.open)return clearInterval(mkTime);mk.t++;mkRender()},Number($('mkSpeed').value))}
@@ -434,19 +644,19 @@ maker.addEventListener('click',e=>{let el=e.target.closest('button[data-mk]');if
 document.addEventListener('visibilitychange',()=>{if(maker.open)mkRun()});
 function liveTyping(){clearInterval(phaseTimer);phaseTimer=0;if(!state||!working||tab!==5||!$('phase')||!fxPlay)return;let key=state.values.motion,idx=fxIndex(key),own=byFx(key),frames=own?.frames||motionBook[idx]?.[1];if(!frames)return;let i=0;function tick(){if(!state||!working||tab!==5||!$('phase')){clearInterval(phaseTimer);return}if(!document.hidden)$('phase').textContent=phase.startsWith('Codex CLI')?phase:fxText(frames,i++,phase||'Пишу ответ')}tick();phaseTimer=setInterval(tick,own?.ms||fxSpeed)}
 
-function gallery(){if(fxCursor<0)initMotion();return '<section class="fxPanel" aria-label="Галерея анимаций"><div class="fxTop"><div><div class="overline">'+icon('bolt')+' 50 вариантов</div><h2>Пока бот отвечает</h2><div class="mkLabelLive" id="nowMotion"></div></div><div class="fxActions">'+btn('fxCreate','＋ Создать','','','newClip')+btn('fxLibrary','Мои')+btn('fxPlay',fxPlay?'Пауза':'Запустить')+'<select aria-label="Скорость предпросмотра" id="fxSpeed">'+options({320:'Быстро',550:'Обычно',1150:'Медленно'},fxSpeed)+'</select></div></div><div id="fxStage"></div><div id="fxGroups" class="fxGroups"></div><div id="fxGrid" class="fxGrid"></div><div class="fxFoot"><span>Нажми на карточку для просмотра. В Telegram скорость зависит от частоты обновлений.</span>'+btn('fxCopy','Скопировать команду')+'</div><div class="ownBox" id="myList"></div></section>'}
+function gallery(){if(fxCursor<0)initMotion();return '<section class="fxPanel" aria-label="Галерея анимаций"><div class="fxTop"><div><div class="overline">'+icon('bolt')+' '+motionBook.length+' вариантов</div><h2>Пока бот отвечает</h2><div class="mkLabelLive" id="nowMotion"></div></div><div class="fxActions">'+btn('fxCreate','＋ Создать','','','newClip')+btn('fxLibrary','Мои')+btn('fxPlay',fxPlay?'Пауза':'Запустить')+'<select aria-label="Скорость предпросмотра" id="fxSpeed">'+options({320:'Быстро',550:'Обычно',1150:'Медленно'},fxSpeed)+'</select></div></div><div id="fxStage"></div><div id="fxGroups" class="fxGroups"></div><div id="fxGrid" class="fxGrid"></div><div class="fxFoot"><span>Нажми на карточку для просмотра. В Telegram скорость зависит от частоты обновлений.</span>'+btn('fxCopy','Скопировать команду')+'</div><div class="ownBox" id="myList"></div></section>'}
 function stageMotion(){if(!$('fxStage'))return;let i=fxCursor,selected=state.values.motion===motionID(i);$('fxStage').innerHTML='<div class="fxFeature"><div class="fxHeroText"><small>'+motionNum(i)+' &nbsp; / &nbsp; '+esc(motionBook[i][0])+'</small><div class="demoMsg" data-frame="'+i+'"></div></div><div class="fxActions">'+btn('fxRemix','Из шаблона')+btn('fxApply',isPreview?'Выбрать в демо':selected?'Уже в боте':'Применить в боте','','','on')+'</div></div>';for(let el of document.querySelectorAll('.fxCard'))el.setAttribute('aria-pressed',String(Number(el.dataset.id)===i));paintFrames()}
 function fillMotion(){if(!$('fxGrid'))return;$('fxGroups').innerHTML=motionGroups.map((label,j)=>btn('fxGroup',label,j,'',j===fxGroup?'current':'')).join('');$('fxGrid').innerHTML=motionBook.slice(fxGroup*10,fxGroup*10+10).map(([name],j)=>{let i=fxGroup*10+j;return '<button type="button" class="fxCard" data-a="fxPick" data-id="'+i+'" aria-label="'+motionNum(i)+' '+esc(name)+'" aria-pressed="false"><span><b>'+motionNum(i)+'</b>'+esc(name)+'</span><span class="demoMsg" aria-hidden="true" data-frame="'+i+'"></span></button>'}).join('');stageMotion();myList();runMotion()}
 function paintFrames(){paintOwn();for(let el of document.querySelectorAll('[data-frame]')){let frames=motionBook[Number(el.dataset.frame)][1];el.textContent=frames[fxT%frames.length]}}
 function runMotion(){clearInterval(motionTimer);if(maker.open||!fxPlay||!$('fxGrid')||document.hidden)return;motionTimer=setInterval(()=>{if(!$('fxGrid')||!state||tab!==3){clearInterval(motionTimer);return}fxT++;paintFrames()},fxSpeed)}
 function chooseMotion(i){if(!motionBook[i]){return}let next=Math.floor(i/10);fxCursor=i;fxT=0;if(next!==fxGroup){fxGroup=next;fillMotion()}else stageMotion()}
-async function motionAction(a,b){if(['fxCreate','fxRemix','fxLibrary','fxEdit','fxActivate','fxRemove'].includes(a))return myAction(a,b.id);if(a==='fxPick')return chooseMotion(Number(b.id));if(a==='fxGroup')return chooseMotion(Number(b.id)*10);if(a==='fxPlay'){fxPlay=!fxPlay;document.querySelector('[data-a=fxPlay]').textContent=fxPlay?'Пауза':'Запустить';return runMotion()}if(a==='fxCopy')return clipText('/motion '+(fxCursor+1));if(a==='fxApply'){if(busy)return;let chosen=fxCursor;busy=true;try{if(isPreview)state.values.motion=motionID(chosen);else state=await api('motion',{value:motionID(chosen)});if(state&&tab===3){refreshMine()}toast((isPreview?'Демо · ':'Применено · ')+motionBook[chosen][0])}catch(e){toast(e.message)}finally{busy=false}}}
+async function motionAction(a,b){if(['fxCreate','fxRemix','fxLibrary','fxEdit','fxActivate','fxRemove'].includes(a))return myAction(a,b.id);if(a==='fxPick')return chooseMotion(Number(b.id));if(a==='fxGroup')return chooseMotion(Number(b.id)*10);if(a==='fxPlay'){fxPlay=!fxPlay;document.querySelector('[data-a=fxPlay]').textContent=fxPlay?'Пауза':'Запустить';return runMotion()}if(a==='fxCopy')return clipText('/motion '+(fxCursor+1));if(a==='fxApply'){if(busy)return;let chosen=fxCursor;busy=true;try{if(isPreview)state.values.motion=motionID(chosen);else state=await api('motion',{value:motionID(chosen)});if(state&&(tab===3||tab===24)){refreshMine()}toast((isPreview?'Демо · ':'Применено · ')+motionBook[chosen][0])}catch(e){toast(e.message)}finally{busy=false}}}
 document.addEventListener('visibilitychange',runMotion);document.addEventListener('change',e=>{if(e.target.id==='fxSpeed'){fxSpeed=Number(e.target.value);runMotion()}if(e.target.name==='motion')chooseMotion(fxIndex(e.target.value))});
 
-function guide(){return section('В личке с ботом','<p>Пришли голосовое до 5 минут или видеокружок до 90 секунд. Для расшифровки без запроса к модели ответь на запись командой /stt. Для вопроса по видео бот передаст выбранной модели расшифровку и четыре кадра. Максимум 9 МБ. Ответь на карточку, чтобы сохранить контекст. Ссылка /web доступна подключённым администраторам.</p>'+[['/connect','Подключить свой ChatGPT'],['/motion','50 анимаций и свои из раздела «Ответы»'],['/stt','Текст голосового или кружка'],['/model','Выбрать ChatGPT или другую модель'],['/gpt','Личный ChatGPT'],['/image','Фото через ChatGPT'],['/gif','Анимация через ChatGPT · бета'],['/video','MP4 из анимации ChatGPT'],['/mp4','Короткая анимация в MP4'],['/box','Команды InstaBox'],['/ai','Задать вопрос'],['/next','Продолжить последний диалог'],['/vision','Разобрать вложение'],['/file docx План на неделю','Создать файл'],['/file xlsx Бюджет на месяц','Таблица Excel'],['/export md','Скачать последний ответ'],['/search','Поиск через поддерживаемый API'],['/brief','Сделать выжимку'],['/rewrite','Улучшить текст'],['/translate','Перевести'],['/design','Оформление'],['/models','Модели'],['/memory','Память'],['/stats','Расход'],['/clear','Сброс с подтверждением'],['/stop','Остановить ответ'],['/web','Вход в панель'],['/help','Справка'],['/start','Открыть пульт']].map(([q,t])=>row('<code>'+esc(q)+'</code>',btn('clip',t+' ⧉','',q))).join(''))+section('В любом чате','<p>Напиши .ai и вопрос. Чтобы продолжить, ответь на свою карточку командой .ai с уточнением или введи .ai + и текст. Ответь на голосовое, кружок или файл командой .ai и добавь вопрос. Расшифровка и кадры попадут в выбранную модель. Результат виден в этом чате.</p><p>Для нового файла используй .ai /file txt и задание. Файл придёт в личные сообщения бота.</p>')}
+function guide(){return section('В личке с ботом','<p>Пришли голосовое до 5 минут или видеокружок до 90 секунд. Для расшифровки без запроса к модели ответь на запись командой /stt. Для вопроса по видео бот передаст выбранной модели расшифровку и четыре кадра. Максимум 9 МБ. Ответь на карточку, чтобы сохранить контекст. Ссылка /web доступна подключённым администраторам.</p>'+[['/connect','Подключить свой ChatGPT'],['/motion','Анимации из библиотеки и свои варианты'],['/stt','Текст голосового или кружка'],['/model','Выбрать ChatGPT или другую модель'],['/gpt','Личный ChatGPT'],['/image','Фото через ChatGPT'],['/gif','Анимация через ChatGPT · бета'],['/video','MP4 из анимации ChatGPT'],['/mp4','Короткая анимация в MP4'],['/box','Команды InstaBox'],['/ai','Задать вопрос'],['/next','Продолжить последний диалог'],['/vision','Разобрать вложение'],['/file docx План на неделю','Создать файл'],['/file xlsx Бюджет на месяц','Таблица Excel'],['/export md','Скачать последний ответ'],['/search','Поиск через поддерживаемый API'],['/brief','Сделать выжимку'],['/rewrite','Улучшить текст'],['/translate','Перевести'],['/design','Оформление'],['/models','Модели'],['/memory','Память'],['/stats','Расход'],['/clear','Сброс с подтверждением'],['/stop','Остановить ответ'],['/web','Вход в панель'],['/help','Справка'],['/start','Открыть пульт']].map(([q,t])=>row('<code>'+esc(q)+'</code>',btn('clip',t+' ⧉','',q))).join(''))+section('В любом чате','<p>Напиши .ai и вопрос. Чтобы продолжить, ответь на свою карточку командой .ai с уточнением или введи .ai + и текст. Ответь на голосовое, кружок или файл командой .ai и добавь вопрос. Расшифровка и кадры попадут в выбранную модель. Результат виден в этом чате.</p><p>Для нового файла используй .ai /file txt и задание. Файл придёт в личные сообщения бота.</p>')}
 
 function answerHTML(s){return String(s).split('\x60\x60\x60').map((p,i)=>i%2?'<pre><code>'+esc(p.replace(/^[\w.+-]*\n/,''))+'</code></pre>':esc(p).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/^#{1,4} (.+)$/gm,'<strong>$1</strong>').replace(/\x60([^\x60\n]+)\x60/g,'<code>$1</code>')).join('')}
-function dialogLine(q,i){return '<div class="outgoing wrap">'+esc(q.text)+(q.name?'<br><small>'+icon('file')+' '+esc(q.name)+'</small>':'')+'</div><div class="bubble"><div class="by">'+esc(q.model||'krashBot')+'</div>'+(q.error?'<div class="warn">'+esc(q.error)+'</div>':q.answer?'<div class="wrap">'+answerHTML(q.answer)+'</div>'+fold('log','Ход работы · '+q.steps.length,q.steps.join('\n'))+fold('star','Запрос',q.text)+'<div class="mini">'+btn('againChat','↻',i)+btn('nextChat','→',i)+btn('moreChat','⋯',i)+'</div><div class="tools" id="more'+i+'" style="display:none">'+(q.tid?btn('chooseChat','Ответить',i):'')+btn('copyChat','Копировать',i)+btn('saveChat','↓ TXT',i,'txt')+btn('saveChat','↓ MD',i,'md')+(q.tid?btn('saveChat','↓ DOCX',i,'docx')+btn('saveChat','↓ XLSX',i,'xlsx'):'')+'</div>'+(q.ext?'<div class="row">'+btn('saveChat','↓ Скачать krashBot.'+q.ext,i,q.ext,'on')+'</div>':'')+'<small>'+esc(q.stats)+'</small>':'<div id="phase">'+esc(phase)+pips+'</div>')+'</div>'}
+function dialogLine(q,i){return '<div class="outgoing wrap">'+esc(q.text)+(q.name?'<br><small>'+icon('file')+' '+esc(q.name)+'</small>':'')+'</div><div class="bubble"><div class="by">'+esc(q.model||'krashBot')+'</div>'+(q.error?'<div class="warn">'+esc(q.error)+'</div>':q.answer?'<div class="wrap">'+answerHTML(q.answer)+'</div>'+fold('log','Ход работы · '+q.steps.length,q.steps.join('\n'))+fold('star','Запрос',q.text)+'<div class="mini">'+btn('againChat','↻',i)+btn('nextChat','→',i)+btn('moreChat','⋯',i)+'</div><div class="tools" id="more'+i+'" style="display:none">'+(q.tid?btn('chooseChat','Ответить',i):'')+btn('copyChat','Копировать',i)+(state.v2?act('v-star','В избранное','star',i):'')+btn('saveChat','↓ TXT',i,'txt')+btn('saveChat','↓ MD',i,'md')+(q.tid?btn('saveChat','↓ DOCX',i,'docx')+btn('saveChat','↓ XLSX',i,'xlsx')+btn('saveChat','↓ PPTX',i,'pptx')+btn('saveChat','↓ PDF',i,'pdf')+btn('saveChat','↓ ZIP',i,'zip'):'')+'</div>'+(q.ext?'<div class="row">'+btn('saveChat','↓ Скачать krashBot.'+q.ext,i,q.ext,'on')+'</div>':'')+'<small>'+esc(q.stats)+'</small>':'<div id="phase">'+esc(phase)+pips+'</div>')+'</div>'}
 
 function fileInfo(){return attachment?'<div class="row"><small>'+esc(attachment.name)+' · '+Math.ceil(attachment.size/1024)+' КБ</small>'+btn('removeFile','Убрать')+'</div>':''}
 function selectFile(f){if(!f||working)return;if(!f.size||f.size>9437184)return toast('Выбери файл до 9 МБ');attachment=f;$('fileinfo').innerHTML=fileInfo()}
@@ -455,13 +665,13 @@ function selectFile(f){if(!f||working)return;if(!f.size||f.size>9437184)return t
 function moveChat(){if(tab===5&&state){render();$('compose').scrollIntoView({block:'nearest'});if(!working)$('draft').focus({preventScroll:true})}}
 
 let preferredFile='';
-const fileList={'':'Авто',docx:'Word · DOCX',xlsx:'Excel · XLSX',txt:'Текст · TXT',md:'Markdown',csv:'Таблица · CSV',json:'JSON'};
+const fileList={'':'Авто',docx:'Word · DOCX',xlsx:'Excel · XLSX',pptx:'PowerPoint · PPTX',pdf:'PDF',zip:'ZIP',txt:'Текст · TXT',md:'Markdown',csv:'Таблица · CSV',json:'JSON'};
 function outputTools(){return '<div class="outputTools"><label><small>Формат</small><select aria-label="Формат ответа" id="filetype"'+(working?' disabled':'')+'>'+options(fileList,preferredFile)+'</select></label>'+mb('tab','InstaBox','box',8,'','linkBox')+'</div>'}
 function demoCommand(cmd){let answers={uptime:'up 3 days, 2:18, load average: 0.21, 0.17, 0.15',disk:'/data    10G    3.8G    6.2G    38%',ram:'Mem:  8.0Gi   used 2.4Gi   available 5.6Gi',load:'0.21 0.17 0.15 1/120 111',kernel:'Linux · x86_64',time:new Date().toUTCString(),python:'Python 3.12',ffmpeg:'ffmpeg · доступен',codex:'Codex CLI · доступен'};if(!Object.hasOwn(answers,cmd))return;boxRun=cmd;boxResult='Демо · '+answers[cmd];boxError='';render()}
 function boxDraft(){if(!boxResult||boxError||working||boxBusy)return toast('Дождись результата команды');let text=(draft.trim()||'Объясни вывод команды и подскажи, нужно ли что-то сделать.')+'\n\nInstaBox · '+boxRun+'\n'+boxResult;if(text.length>3980)return toast('Сократи черновик, чтобы добавить вывод');draft=text;chain=null;if(!['text','account','openai'].includes(mode))mode=mainMode();tab=5;moveChat();toast('Результат в черновике. Проверь текст и выбери модель.')}
-async function askChat(value=draft,parent=chain,format=preferredFile){if(working||!state)return;if(isPreview)return toast('Демо · для отправки войди через Telegram');let file=attachment;if(mode==='text'&&!picked())return toast('Выбери модель или переключись на ChatGPT');if(mode==='convert'&&!file)return toast('Прикрепи GIF');if(mode==='video'&&file)return toast('Убери вложение для генерации видео');if(mode==='convert')value='GIF → MP4';if(fromAccount(mode)&&['offline','failed','start','code'].includes(boxData.stage))return toast('Заверши вход в разделе «Доступ»');if((nativeArt(mode)||['image','gif','video','mp4'].includes(mode))&&!value.trim())return toast('Добавь описание результата');if(nativeArt(mode)&&!confirm('Создать '+kinds[mode][0]+' через твой аккаунт ChatGPT? Расходуется лимит Codex. Платный API не используется.'))return;if(['image','gif','video','mp4'].includes(mode)&&!confirm('Создать '+kinds[mode][0]+' через '+resource()+'? Сервис может списать средства за генерацию.'))return;value=value.trim()||(file?'Разбери вложение и выдели главное.':'');if(!value)return toast('Введи вопрос');if(/^\/server(?:@krashcodebot)?(?:\s|$)/i.test(value)&&(['text','account','openai'].includes(mode))&&(file||format||searching))return toast('Для /server выбери формат «Авто», выключи поиск и убери файл');let task=['text','account','openai'].includes(mode)&&format&&Object.hasOwn(fileList,format)&&!value.startsWith('/file ')?'/file '+format+' '+value:value;let id=++epoch,q={text:value,parent,name:file?.name,format,destination:destination()};lines.push(q);if(lines.length>30){let old=lines.shift();if(old.url){URL.revokeObjectURL(old.url);mediaFiles.delete(old.url)}}working=true;draft='';attachment=null;phase='Подключение';moveChat();let update=t=>{phase=t;if($('phase')&&!phaseTimer)$('phase').innerHTML=esc(t)+pips};try{let args={value:task,parent,search:searching,mid:picked()?.id,mode,model:modelName()};let bytes=enc(task);if(bytes.length>12288){let batch=crypto.randomUUID(),index=0;for(let i=0;i<bytes.length;i+=12288){if(id!==epoch)return;update('Передаю текст · '+Math.floor(100*i/bytes.length)+'%');let part=btoa(String.fromCharCode(...bytes.slice(i,i+12288)));await api('upload',{prompt_part:true,id:batch,n:index++,data:part})}delete args.value;args.prompt_id=batch;args.prompt_count=index}if(file){let data=new Uint8Array(await file.arrayBuffer());let count=0,key=crypto.randomUUID();for(let i=0;i<data.length;i+=12288){if(id!==epoch)return;update('Загрузка · '+Math.floor(100*i/data.length)+'%');let part=btoa(String.fromCharCode(...data.slice(i,i+12288)));await api('upload',{id:key,n:count++,data:part})}args={...args,name:file.name.slice(-180),upload:key,count}}
-if(id!==epoch)return;update('Читаю запрос');await api('ask',args);let deadline=Date.now()+420000,cli=false;for(let i=0;Date.now()<deadline;i++){await new Promise(r=>setTimeout(r,cli?3000:1200));if(id!==epoch)return;let res=await api('status');if(id!==epoch)return;if(res.phase==='done'){if(fromAccount(mode))boxData.stage='ready';if(res.media)res.url=await assemble(res,id,update);Object.assign(q,res);chain=res.tid||null;return}if(res.phase==='error')throw Error(res.reason);if(res.codex&&!cli){cli=true;deadline=Date.now()+1260000}update(res.phase)}throw Error('Истекло время ожидания')}
-catch(e){if(id===epoch){q.error=/keys\.cmd|\b401\b|сервис отклонил доступ/i.test(e.message)&&mode==='text'?'Сервис отклонил ключ. Выбери другую модель или открой «Сервисы ИИ» и обнови ключ.':e.message;draft=value;attachment=file}}finally{if(id===epoch){working=false;moveChat()}}}
+async function askChat(value=draft,parent=chain,format=preferredFile){if(working||!state)return;if(isPreview)return localChat(value);let file=attachment;if(!validAttachment(file))return;if(mode==='text'&&!picked())return toast('Выбери модель или переключись на ChatGPT');if(mode.startsWith('clip')&&!file)return toast('Выбери MP4 или GIF');if(mode.startsWith('clip'))value=value||'0';if(mode==='convert'&&!file)return toast('Прикрепи GIF');if(mode==='convert')value='GIF → MP4';if(fromAccount(mode)&&['offline','failed','start','code'].includes(boxData.stage))return toast('Заверши вход в разделе «Доступ»');if((nativeArt(mode)||['image','gif','video','mp4'].includes(mode))&&!value.trim())return toast('Добавь описание результата');if(nativeArt(mode)&&!confirm('Создать '+kinds[mode][0]+' через твой аккаунт ChatGPT? Расходуется лимит Codex. Платный API не используется.'))return;if(['image','gif','video','mp4'].includes(mode)&&!confirm('Создать '+kinds[mode][0]+' через '+resource()+'? Сервис может списать средства за генерацию.'))return;value=value.trim()||(file?'Разбери вложение и выдели главное.':'');if(!value)return toast('Введи вопрос');if(/^\/server(?:@krashcodebot)?(?:\s|$)/i.test(value)&&(['text','account','openai'].includes(mode))&&(file||format||searching))return toast('Для /server выбери формат «Авто», выключи поиск и убери файл');let task=['text','account','openai'].includes(mode)&&format&&Object.hasOwn(fileList,format)&&!value.startsWith('/file ')?'/file '+format+' '+value:value;let id=++epoch,q={text:value,parent,sources:[...sourceIDs],name:file?.name,format,destination:destination()};lines.push(q);if(lines.length>30){let old=lines.shift();if(old.url){URL.revokeObjectURL(old.url);mediaFiles.delete(old.url)}}working=true;draft='';attachment=null;phase='Подключение';moveChat();let update=t=>{phase=t;if($('phase')&&!phaseTimer)$('phase').innerHTML=esc(t)+pips};try{let args={value:task,parent,search:searching,mid:picked()?.id,mode,model:modelName()};if(sourceIDs.length){if(!['account','gptimage','gptclip','gptgif','image','video'].includes(mode)||file||format||searching||parent)throw Error('Для правки нужны режим ChatGPT, новая тема и формат Авто без вложения или поиска');args.source=sourceIDs[0];if(sourceIDs.length>1)args.source2=sourceIDs[1]}let bytes=enc(task);if(bytes.length>12288){let batch=crypto.randomUUID(),index=0;for(let i=0;i<bytes.length;i+=12288){if(id!==epoch)return;update('Передаю текст · '+Math.floor(100*i/bytes.length)+'%');let part=btoa(String.fromCharCode(...bytes.slice(i,i+12288)));await api('upload',{prompt_part:true,id:batch,n:index++,data:part})}delete args.value;args.prompt_id=batch;args.prompt_count=index}if(file){let data=new Uint8Array(await file.arrayBuffer());let count=0,key=crypto.randomUUID();for(let i=0;i<data.length;i+=12288){if(id!==epoch)return;update('Загрузка · '+Math.floor(100*i/data.length)+'%');let part=btoa(String.fromCharCode(...data.slice(i,i+12288)));await api('upload',{id:key,n:count++,data:part})}args={...args,name:file.name.slice(-180),upload:key,count}}
+if(id!==epoch)return;update('Читаю запрос');args.request_id=crypto.randomUUID();await sendAsk(args,id);sourceIDs=[];let deadline=Date.now()+420000,cli=false;for(let i=0;Date.now()<deadline;i++){await new Promise(r=>setTimeout(r,cli?3000:1200));if(id!==epoch)return;let res=await pollStatus(id);if(id!==epoch)return;if(res.phase==='done'){if(fromAccount(mode))boxData.stage='ready';if(res.media)res.url=await assemble(res,id,update);Object.assign(q,res);if(res.media)needGallery=true;chain=res.tid||null;return}if(res.phase==='error')throw Error(res.reason);if(res.codex&&!cli){cli=true;deadline=Date.now()+1260000}update(res.phase)}throw Error('Истекло время ожидания')}
+catch(e){if(id===epoch){q.error=/keys\.cmd|\b401\b|сервис отклонил доступ/i.test(e.message)&&mode==='text'?'Сервис отклонил ключ. Выбери другую модель или открой «Сервисы ИИ» и обнови ключ.':e.message;draft=value;attachment=file;sourceIDs=q.sources}}finally{if(id===epoch){working=false;moveChat()}}}
 async function clipText(value){try{await navigator.clipboard.writeText(value);toast('Скопировано')}catch{toast('Браузер запретил копирование. Выдели текст вручную.')}}
 async function dispatch(a,b){if(a.startsWith('ui-'))return studioAction(a.slice(3),b);let i=Number(b.id),q=lines[i];if(a==='copyWeb')return clipText('/web');if(a==='clip'){if(drawerKind==='palette')closeStudio();return clipText(b.value)}
 if(['sample','expandSample','eraseSample','foldSample'].includes(a)){if(a==='eraseSample'&&state){$('sample').innerHTML=act('restore','Вернуть пример','reload','','','restoreCard');return}if(a==='foldSample'){$('sample').querySelectorAll('details').forEach(el=>el.open=!el.open);return}if(a==='sample')demoIndex=(demoIndex+1)%examples.length;moreDemo=a==='expandSample'?!moreDemo:false;if(state)preview();else $('sample').innerHTML=demo();return}
@@ -470,11 +680,11 @@ if(a==='asDefault'){if(canLeave())return toggleMain();return}if(a.startsWith('fx
 if(a==='stopChat'){++epoch;working=false;let last=lines.at(-1);if(last&&!last.answer)last.error='Запрос остановлен';try{await api('stopweb')}catch(e){toast(e.message)}moveChat();return}
 if(a==='moreChat'){let el=$('more'+i);el.style.display=el.style.display==='none'?'flex':'none';return}
 if(a==='copyChat')return clipText(q.answer);
-if(a==='saveChat'){try{let ext=b.value;if(!['txt','md','json','csv','docx','xlsx'].includes(ext))return;let data=q.answer;if(!['txt','md'].includes(ext)){let result=await api('download',{id:q.tid,ext});data=Uint8Array.from(atob(result.payload),c=>c.charCodeAt(0))}let url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'})),el=document.createElement('a');el.href=url;el.download='krashBot.'+ext;el.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){toast(e.message)}return}
+if(a==='saveChat'){try{let ext=b.value;if(!['txt','md','json','csv','docx','xlsx','pdf','pptx','zip'].includes(ext))return;let data=q.answer;if(!['txt','md'].includes(ext)){let result=await api('download',{id:q.tid,ext});data=Uint8Array.from(atob(result.payload),c=>c.charCodeAt(0))}let url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'})),el=document.createElement('a');el.href=url;el.download='krashBot.'+ext;el.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){toast(e.message)}return}
 if(a==='removeFile'){attachment=null;$('fileinfo').innerHTML='';if($('attach'))$('attach').value='';return}
 if(a==='prompt'){if(draft&&draft!==b.value&&!confirm('Заменить текущий черновик примером?'))return;draft=b.value;moveChat();return}
-if(q?.destination&&['chooseChat','againChat','nextChat'].includes(a)&&q.destination!==destination())return toast('Для продолжения выбери исходный режим и сервис');if(a==='chooseChat'||a==='fresh'){if(working)return toast('Дождись завершения ответа');chain=a==='fresh'?null:q.tid;if(a==='fresh'&&!b.value){preferredFile='';dropFiles();lines=[];draft='';attachment=null}moveChat();return}
-if(a==='nextChat'||a==='againChat'){if(attachment||draft)return toast('Сначала отправь черновик или очисти поле');if(a==='againChat'&&q.name)return toast('Для повтора сначала прикрепи исходный файл');return askChat(a==='againChat'?q.text:(q.model==='Codex CLI'?'/server Продолжи без повторов.':'Продолжи без повторов.'),a==='againChat'?q.parent:q.tid,a==='againChat'?q.format:preferredFile)}
+if(q?.destination&&['chooseChat','againChat','nextChat'].includes(a)&&q.destination!==destination())return toast('Для продолжения выбери исходный режим и сервис');if(a==='chooseChat'||a==='fresh'){if(working)return toast('Дождись завершения ответа');chain=a==='fresh'?null:q.tid;if(a==='fresh'&&!b.value){preferredFile='';sourceIDs=[];dropFiles();lines=[];draft='';attachment=null}moveChat();return}
+if(a==='nextChat'||a==='againChat'){if(attachment||draft)return toast('Сначала отправь черновик или очисти поле');if(a==='againChat'&&q.name)return toast('Для повтора сначала прикрепи исходный файл');if(a==='againChat'&&q.sources?.length){sourceIDs=[...q.sources];chain=null;searching=false;preferredFile='';draft=q.text;return moveChat()}return askChat(a==='againChat'?q.text:(q.model==='Codex CLI'?'/server Продолжи без повторов.':'Продолжи без повторов.'),a==='againChat'?q.parent:q.tid,a==='againChat'?q.format:preferredFile)}
 if(isPreview&&a==='forget')return demoForget(b.id);if(isPreview&&a!=='tab')return toast('Пример · изменения отключены');if(a==='tab'&&i===5&&!state.studio)return toast('Обнови панель после запуска бота');return run(a,b)}
 document.addEventListener('click',e=>{let b=e.target.closest('button[data-a]');if(b)dispatch(b.dataset.a,{id:b.dataset.id,value:b.dataset.v})});
 document.addEventListener('input',e=>{if(e.target.id==='draft')draft=e.target.value});document.addEventListener('change',e=>{if(e.target.id==='attach')selectFile(e.target.files[0]);if(e.target.id==='search')searching=e.target.checked;if(tab===3)preview()});
@@ -495,11 +705,11 @@ function mb(a,l,k,id='',value='',c=''){return '<button type="button" class="'+c+
 function personal(){return state.personal||{images:[],video:[],commands:[]}}
 function models(){return state.services.filter(s=>s.enabled).flatMap(s=>s.models.map(m=>({...m,service:s.name,sid:s.id})))}
 function picked(){let arr=models();return arr.find(x=>x.id==(midChoice||state.active))||arr[0]}
-function resource(){if(nativeArt(mode))return mode==='gptclip'?'ChatGPT · анимация в MP4':'ChatGPT · без API-ключа';if(mode==='text')return picked()?.service||'Нет подключения';if(mode==='account')return 'ChatGPT через Codex на InstaBox';if(mode==='video')return 'Grok API';if(mode==='convert')return 'InstaBox · FFmpeg';return mode==='mp4'?'OpenAI API и InstaBox':'OpenAI API'}
-function modelName(){return mode==='text'?picked()?.name||'':preset[mode]||(fromAccount(mode)?personal().codex||'':mode==='openai'?'gpt-6.3-astra':mode==='video'?personal().video[0]:mode==='convert'?'FFmpeg':personal().images[0])||''}
+function resource(){if(nativeArt(mode))return mode==='gptclip'?'ChatGPT · анимация в MP4':'ChatGPT · без API-ключа';if(mode==='text')return picked()?.service||'Нет подключения';if(mode==='account')return 'ChatGPT через Codex на InstaBox';if(mode==='video')return 'Grok API';if(mode==='convert'||mode.startsWith('clip'))return 'InstaBox · FFmpeg';return mode==='mp4'?'OpenAI API и InstaBox':'OpenAI API'}
+function modelName(){return mode==='text'?picked()?.name||'':preset[mode]||(fromAccount(mode)?personal().codex||'':mode==='openai'?'gpt-6.3-astra':mode==='video'?personal().video[0]:mode==='convert'||mode.startsWith('clip')?'FFmpeg':personal().images[0])||''}
 function destination(){return mode==='text'?'text:'+String(picked()?.sid):mode}
-function handleMode(next){if(!kinds[next]||working)return;if(tab!==5&&!canLeave())return;if(mode!==next){chain=null;searching=false;if(attachment&&next==='video'){attachment=null;toast('Вложение снято. Видео создаётся по тексту.')}}mode=next;tab=5;render();window.scrollTo(0,0)}
-function selector(){let items=models(),m=picked();let optionsHTML=items.map(x=>'<option value="'+esc(x.id)+'" '+(x.id==m?.id?'selected':'')+'>'+esc(x.service+' · '+x.name)+'</option>').join('');let lock=working?' disabled':'';let content='';if(mode==='text')content=items.length?'<select id="modelPick" aria-label="Модель"'+lock+'>'+optionsHTML+'</select>':btn('tab','Подключить модель',2);else if(fromAccount(mode)||mode==='openai')content='<input id="customModel" aria-label="ID модели" maxlength="81" placeholder="'+(fromAccount(mode)?'Автовыбор Codex':'ID модели OpenAI')+'" value="'+esc(modelName())+'"'+lock+'>';else if(mode!=='convert')content='<select id="customModel" aria-label="Медиамодель"'+lock+'>'+options(Object.fromEntries((mode==='video'?personal().video:personal().images).map(m=>[m,m])),modelName())+'</select>';else content='<strong>FFmpeg · MP4</strong>';return '<div class="pickbar"><label><small>Режим</small><select id="modePick"'+lock+'>'+options(Object.fromEntries(Object.entries(kinds).map(([v,item])=>[v,item[0]])),mode)+'</select></label><div><small>Модель</small>'+content+'</div>'+mb('fresh','Новая тема','chat','','','ghost')+'</div>'}
+function handleMode(next){if(!kinds[next]||working)return;if(tab!==5&&!canLeave())return;if(sourceIDs.length&&next!==mode&&!['account','gptimage','gptclip','gptgif',...(sourceIDs.length===1?['image','video']:[])].includes(next)){if(!confirm("Снять выбранные источники?")){render();return}sourceIDs=[]}if(mode!==next){chain=null;searching=false;}mode=next;tab=5;render();window.scrollTo(0,0)}
+function selector(){let items=models(),m=picked();let optionsHTML=items.map(x=>'<option value="'+esc(x.id)+'" '+(x.id==m?.id?'selected':'')+'>'+esc(x.service+' · '+x.name)+'</option>').join('');let lock=working?' disabled':'';let content='';if(mode==='text')content=items.length?'<select id="modelPick" aria-label="Модель"'+lock+'>'+optionsHTML+'</select>':btn('tab','Подключить модель',2);else if(fromAccount(mode)||mode==='openai')content='<input id="customModel" aria-label="ID модели" maxlength="81" placeholder="'+(fromAccount(mode)?'Автовыбор Codex':'ID модели OpenAI')+'" value="'+esc(modelName())+'"'+lock+'>';else if(mode.startsWith('clip'))content='<strong>FFmpeg</strong>';else if(mode!=='convert')content='<select id="customModel" aria-label="Медиамодель"'+lock+'>'+options(Object.fromEntries((mode==='video'?personal().video:personal().images).map(m=>[m,m])),modelName())+'</select>';else content='<strong>FFmpeg · MP4</strong>';return '<div class="pickbar"><label><small>Режим</small><select id="modePick"'+lock+'>'+options(Object.fromEntries(Object.entries(kinds).map(([v,item])=>[v,item[0]])),mode)+'</select></label><div><small>Модель</small>'+content+'</div>'+mb('fresh','Новая тема','chat','','','ghost')+'</div>'}
 function orbital(){return '<svg class="aura" viewBox="0 0 338 222" aria-hidden="true"><defs><linearGradient id="beam" x1="0" x2="1" y1="0" y2=".8"><stop stop-color="#99f6fa"/><stop offset=".42" stop-color="#83bfff"/><stop offset="1" stop-color="#9367fc"/></linearGradient></defs><g fill="none" stroke="url(#beam)">'+Array.from({length:34},(_,i)=>'<ellipse cx="175" cy="110" rx="106" ry="'+(36+i*.56)+'" transform="rotate('+(i*5.25-70)+' 175 110)" stroke-width="1.3" opacity="'+(.25+.55*Math.sin(i/34*Math.PI))+'"/>').join('')+'</g></svg>'}
 
 
@@ -514,8 +724,8 @@ async function serverOp(op,cmd){if(boxBusy||!state)return;if(op==='logout'&&!con
 
 function mediaView(q,i){return '<div class="bubble result"><div class="by">'+esc(q.model)+'</div>'+(q.media==='mp4'?'<video src="'+q.url+'" controls playsinline preload="metadata"></video>':'<img src="'+q.url+'" alt="Результат генерации">')+'<div class="row between"><small>'+esc(q.answer)+' · '+esc(q.stats)+'</small><a class="on" download="krashBot.'+q.media+'" href="'+q.url+'">'+icon('download')+' Скачать '+q.media.toUpperCase()+'</a></div></div>'}
 function showMessage(q,i){if(q.media&&q.url)return '<div class="outgoing wrap">'+esc(q.text)+'</div>'+mediaView(q,i);return dialogLine(q,i)}
-function modeInfo(){return {gptimage:'Создай изображение или прикрепи PNG, JPG или WebP для редактирования. Используются лимиты ChatGPT.',gptgif:'Экспериментальная анимация через ChatGPT. Опиши движение или приложи исходное изображение.',gptclip:'ChatGPT создаёт анимацию, InstaBox сохраняет её в MP4 без звука. Ключи API не нужны.',text:'Прикрепи фото, PDF, DOCX, таблицу или текст. Файл увидит выбранный сервис.',account:'Текст, фото, PDF и офисные документы. Для сведений из интернета включи поиск.',openai:'Запросы расходуют баланс OpenAI API. Можешь указать точный ID модели.',image:'Опиши кадр или прикрепи изображение для редактирования. Тарификация OpenAI API.',gif:'Опиши движение. Получишь анимированный GIF из 9 кадров через OpenAI API.',video:'Опиши сцену для 5-секундного видео. Используется платный Grok API.',mp4:'OpenAI создаст GIF из 9 кадров. InstaBox преобразует анимацию в MP4.',convert:'Прикрепи GIF для конвертации в MP4 на InstaBox. Генерация ИИ не используется.'}[mode]}
-function chatPage(){let text=['text','account','openai'].includes(mode);let need=mode==='video'&&!personal().grok?'Grok API':['openai','image','gif','mp4'].includes(mode)&&!personal().openai?'OpenAI API':fromAccount(mode)&&(isPreview||boxData.stage!=='ready'&&!personal().account_default||['offline','failed','start','code'].includes(boxData.stage))?'ChatGPT · '+(isPreview?'демо':boxData.stage==='offline'?'войди в аккаунт':'проверь вход'):'';let greeting=text?'Что обсудим?':mode==='gptclip'?'Что будет в ролике?':mode==='gptgif'?'Что оживим?':mode==='convert'?'Преобразуй GIF в MP4':'Что создадим?';let hints=text?['Разбери вложение','Создай таблицу Excel','Проверь код']:['Город под водой','Неоновая вывеска','Космос в миниатюре'];let controls=selector()+'<div class="modeRow">'+[['account','ChatGPT','star'],...specials.slice(0,3),['text','Другие модели','chat'],['video','Grok API','video']].map(([v,t,k])=>mb('mode',t,k,'',v,mode===v?'picked':'')).join('')+'</div>';let intro='<div class="intro"><div class="spark">'+icon(kinds[mode][1])+'</div><h2>'+greeting+'</h2><p>'+esc(resource())+'</p><div class="tools">'+(mode==='convert'?'':hints.map(t=>btn('prompt',t,'',t)).join(''))+'</div></div>';return controls+(need?'<div class="hint">'+icon('lock')+'<span>Подключение · '+esc(need)+'</span>'+btn('tab','Настроить',7)+'</div>':'')+'<div class="lines">'+(lines.length?lines.map(showMessage).join(''):intro)+'</div><form id="compose" class="compose">'+(lines.length&&!working?mb('jumpPick',modelName()||resource(),'tune','','','quickModel'):'')+'<div id="chain" class="info">'+(chain?'↳ '+esc((lines.find(x=>x.tid===chain)?.text||'').slice(0,72))+' '+btn('fresh','×','','keep'):'')+'</div><textarea rows="3" id="draft" aria-label="Вопрос" placeholder="'+(text?'Напиши сообщение…':mode==='convert'?'Выбери GIF кнопкой «Файл»':'Опиши результат, стиль и детали…')+'" >'+esc(draft)+'</textarea>'+(text?outputTools():'')+'<div id="fileinfo">'+fileInfo()+'</div><div class="row between"><div class="tools">'+(mode==='video'?'': '<label class="drop">'+icon('file')+' Файл<input type="file" id="attach" aria-label="Прикрепить файл" accept="'+(mode==='convert'?'image/gif':!text?'image/png,image/webp,image/jpeg':'image/png,image/webp,image/jpeg,'+(mode==='account'?'':'.pdf,')+'.docx,.xlsx,.pptx,.txt,.csv,.tsv,.md,.json,.log,.py,.js,.ts,.html,.xml,.css,.sql,.yaml,.yml,.c,.cpp,.java,.go,.rs,.srt,.tex')+'"></label>')+(['text','account','openai'].includes(mode)?'<label class="search"><input type="checkbox" id="search" '+(searching?'checked':'')+'>Поиск</label>':'')+'</div>'+(working?btn('stopChat','Стоп','','','warn'):'<button class="on" type="submit">'+(text?'Отправить':mode==='convert'?'Конвертировать':'Создать')+' '+icon('arrow')+'</button>')+'</div></form><p class="info helper">До 9 МБ · '+esc(modeInfo())+'</p>'}
+function modeInfo(){return {gptimage:'Создай изображение или прикрепи PNG, JPG или WebP для редактирования. Используются лимиты ChatGPT.',gptgif:'Экспериментальная анимация через ChatGPT. Опиши движение или приложи исходное изображение.',gptclip:'ChatGPT создаёт анимацию, InstaBox сохраняет её в MP4 без звука. Ключи API не нужны.',text:'Прикрепи фото, PDF, DOCX, таблицу или текст. Файл увидит выбранный сервис.',account:'Текст, фото, записи, PDF, ZIP с текстом и офисные документы. Для сведений из интернета включи поиск.',openai:'Запросы расходуют баланс OpenAI API. Можешь указать точный ID модели.',image:'Опиши кадр или прикрепи изображение для редактирования. Тарификация OpenAI API.',gif:'Опиши движение. Получишь анимированный GIF из 9 кадров через OpenAI API.',video:'Опиши сцену или прикрепи PNG, JPG или WebP. Используется платный Grok API.',mp4:'OpenAI создаст GIF из 9 кадров. InstaBox преобразует анимацию в MP4.',convert:'Прикрепи GIF для конвертации в MP4 на InstaBox. Генерация ИИ не используется.'}[mode]}
+function chatPage(){let text=['text','account','openai'].includes(mode);let need=mode==='video'&&!personal().grok?'Grok API':['openai','image','gif','mp4'].includes(mode)&&!personal().openai?'OpenAI API':fromAccount(mode)&&(isPreview||boxData.stage!=='ready'&&!personal().account_default||['offline','failed','start','code'].includes(boxData.stage))?'ChatGPT · '+(isPreview?'демо':boxData.stage==='offline'?'войди в аккаунт':'проверь вход'):'';let greeting=mode.startsWith('clip')?kinds[mode][0]:text?'Что обсудим?':mode==='gptclip'?'Что будет в ролике?':mode==='gptgif'?'Что оживим?':mode==='convert'?'Преобразуй GIF в MP4':'Что создадим?';let hints=text?['Разбери вложение','Создай таблицу Excel','Проверь код']:['Город под водой','Неоновая вывеска','Космос в миниатюре'];let controls=selector()+'<div class="modeRow">'+[['account','ChatGPT','star'],...specials.slice(0,3),['text','Другие модели','chat'],['video','Grok API','video']].map(([v,t,k])=>mb('mode',t,k,'',v,mode===v?'picked':'')).join('')+'</div>';let intro='<div class="intro"><div class="spark">'+icon(kinds[mode][1])+'</div><h2>'+greeting+'</h2><p>'+esc(resource())+'</p><div class="tools">'+(mode.startsWith('clip')||mode==='convert'?'':hints.map(t=>btn('prompt',t,'',t)).join(''))+'</div></div>';return controls+(need?'<div class="hint">'+icon('lock')+'<span>Подключение · '+esc(need)+'</span>'+btn('tab','Настроить',7)+'</div>':'')+'<div class="lines">'+(lines.length?lines.map(showMessage).join(''):intro)+'</div><form id="compose" class="compose">'+(lines.length&&!working?mb('jumpPick',modelName()||resource(),'tune','','','quickModel'):'')+'<div id="chain" class="info">'+(chain?'↳ '+esc((lines.find(x=>x.tid===chain)?.text||'').slice(0,72))+' '+btn('fresh','×','','keep'):'')+'</div><textarea rows="3" id="draft" aria-label="Вопрос" placeholder="'+(text?'Напиши сообщение…':mode==='clipframe'?'Номер секунды':mode.startsWith('clip')?'Прикрепи MP4 или GIF':mode==='convert'?'Выбери GIF кнопкой «Файл»':'Опиши результат, стиль и детали…')+'" >'+esc(draft)+'</textarea>'+(text?outputTools():'')+'<div id="fileinfo">'+fileInfo()+'</div><div class="row between"><div class="tools">'+('<label class="drop">'+icon('file')+' Файл<input type="file" id="attach" aria-label="Прикрепить файл" accept="'+(mode.startsWith('clip')?'video/mp4,image/gif':mode==='convert'?'image/gif':!text?'image/png,image/webp,image/jpeg':'image/png,image/webp,image/jpeg,'+'.pdf,.zip,.mp4,.m4v,.mov,.webm,.mkv,.avi,.gif,.mp3,.m4a,.wav,.ogg,.opus,.flac,.docx,.xlsx,.pptx,.txt,.csv,.tsv,.md,.json,.log,.py,.js,.ts,.html,.xml,.css,.sql,.yaml,.yml,.c,.cpp,.java,.go,.rs,.srt,.tex')+'"></label>')+(['text','account','openai'].includes(mode)?'<label class="search"><input type="checkbox" id="search" '+(searching?'checked':'')+'>Поиск</label>':'')+'</div>'+(working?btn('stopChat','Стоп','','','warn'):'<button class="on" type="submit">'+(text?'Отправить':mode.startsWith('clip')?'Выполнить':mode==='convert'?'Конвертировать':'Создать')+' '+icon('arrow')+'</button>')+'</div></form><p class="info helper">До 9 МБ · '+(mode.startsWith('clip')?'MP4 или GIF. Для извлечения кадра укажи время в секундах. Другие операции не требуют описания.':esc(modeInfo()))+'</p>'}
 function dropFiles(){for(let url of mediaFiles)URL.revokeObjectURL(url);mediaFiles.clear()}
 async function assemble(res,id,update){let parts=[],offset=0;if(!['gif','png','mp4'].includes(res.media)||!Number.isInteger(res.bytes)||res.bytes>16000000)throw Error('Неверный формат файла');while(offset<res.bytes){if(epoch!==id)throw Error('Запрос остановлен');let {part}=await api('piece',{key:res.key,offset});let piece=Uint8Array.from(atob(part),c=>c.charCodeAt(0));if(!piece.length)throw Error('Файл недоступен');parts.push(piece);offset+=piece.length;update('Получение файла · '+Math.floor(100*offset/res.bytes)+'%')}if(id!==epoch||offset!==res.bytes)throw Error('Загрузка прервана');let url=URL.createObjectURL(new Blob(parts,{type:res.media==='mp4'?'video/mp4':'image/'+res.media}));mediaFiles.add(url);return url}
 async function toggleMain(){if(busy||working)return toast('Дождись завершения запроса');let enabled=!personal().account_default;if(!enabled&&!isPreview&&!confirm('Вернуться к выбранному ранее сервису для новых вопросов и .ai?'))return;if(enabled&&!isPreview&&boxData.stage!=='ready')return toast('Сначала войди через ChatGPT или обнови статус');busy=true;try{if(isPreview)state.personal.account_default=enabled;else state=await api('accountdefault',{enabled});mode=mainMode();chain=null;searching=false;render();toast(enabled?'ChatGPT выбран для .ai и чата':'Восстановлен выбор сервиса')}catch(e){toast(e.message)}finally{busy=false}}
@@ -523,7 +733,7 @@ async function applyProfile(op,data){if(busy)return;busy=true;try{state=await ap
 function previewData(){let names=['gpt-6.3-astra','gpt-5.4-mini','gpt-5.4'];return {studio:true,admin:'Демо',stats:[1248,346081,80932,3.8],active:'1',users:[['100001',true,true],['100002',true,true]],services:[{id:1,name:'OpenAI',url:'https://api.openai.com/v1',kind:'responses',enabled:true,keys:[["key:1","••••"]],models:names.map((name,i)=>({id:i+1,name}))}],formats:{responses:'Responses'},opts:{density:{tight:'Мини',air:'Полный'},mode:{single:'Один сервис',all:'Агрегатор'},listening:{1:'Включены',0:'Пауза'},folds:{1:'Показывать',0:'Скрыть'},share_query:{0:'Только автор',1:'Все участники чата'},motion:{beat:'Волна',still:'Без анимации'}},values:{mode:'single',density:'tight',listening:'1',share_query:'0',folds:'1',motion:'beat'},facts:[],prompt:'',recent:[3,2,4,4.7,3,7,5.1,2.4,4.6,3,5.5,4,4.9,3.1,6.6,3,2,3,5.9,4,3.8,2,3,4].map(x=>[100,200,x]),personal:{codex:'',account_default:true,native:true,openai:false,grok:false,images:['gpt-image-2.5-flare','gpt-image-2.5-sunburst'],video:['grok-imagine-video-1.5-lite','grok-imagine-video-1.5'],commands:['uptime','disk','ram','time','kernel','load','python','ffmpeg','codex']}}}
 document.addEventListener('change',e=>{let el=e.target;if(el.id==='filetype')preferredFile=el.value;if(el.id==='modePick')handleMode(el.value);if(el.id==='modelPick'){let old=picked()?.sid;midChoice=el.value;if(old!==picked()?.sid)chain=null;render()}if(el.id==='customModel'){preset[mode]=el.value.trim();let tag=document.querySelector('.quickModel span');if(tag)tag.textContent=modelName()||resource()}});
 
-async function init(){if(isPreview){state=makeDemo(previewData());motionBook.forEach(([n],i)=>state.opts.motion[motionID(i)]=motionNum(i)+' · '+n);if(motionDemo)tab=3;mode=mainMode();render();if(motionDemo&&new URLSearchParams(location.search).get('create')==='1')openMaker();return}if(window.top!==window||!token||!(/^[a-f0-9]{24}\.[a-f0-9]{64}$/).test(token))return welcome();try{if(first){token=(await api('login')).token;sessionStorage.krash=token;sessionStorage.until=Date.now()+3600000}let left=Number(sessionStorage.until)-Date.now();if(!(left>0))return welcome();expires=setTimeout(welcome,left);state=await api('state');if(token){mode=mainMode();if(connectFirst)tab=7;render();if(connectFirst)serverOp('login')}}catch(e){welcome();toast(e.message)}}
+async function init(){if(isPreview){state=demo2(makeDemo(previewData()));syncMotions();motionBook.forEach(([n],i)=>state.opts.motion[motionID(i)]=motionNum(i)+' · '+n);if(motionDemo)tab=3;mode=mainMode();render();if(motionDemo&&new URLSearchParams(location.search).get('create')==='1')openMaker();return}if(window.top!==window||!token||!(/^[a-f0-9]{24}\.[a-f0-9]{64}$/).test(token))return welcome();try{if(first){token=(await api('login')).token;sessionStorage.krash=token;sessionStorage.until=Date.now()+3600000}let left=Number(sessionStorage.until)-Date.now();if(!(left>0))return welcome();expires=setTimeout(welcome,left);state=await api('state');if(token){mode=mainMode();if(connectFirst)tab=7;render();if(connectFirst)serverOp('login')}}catch(e){welcome();toast(e.message)}}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});window.addEventListener('hashchange',()=>location.reload());
 Object.assign(paths,{
  people:'M15 20v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1 M12 7a3.6 3.6 0 1 1-7.2 0A3.6 3.6 0 0 1 12 7 M16 4a3.4 3.4 0 0 1 0 6.5 M18 14a5 5 0 0 1 4 5v1',
@@ -546,12 +756,31 @@ const pagesUI=[
  ['Обзор','home','главная сводка'],['Telegram','tg','аккаунты администраторы qr подключить'],['Сервисы ИИ','layers','модели ключи API провайдеры'],
  ['Оформление','brush','карточки ответы мини кнопки анимации стиль'],['Память','memory','факты контекст'],['Чат','chat','фото картинки GIF видео файлы'],
  ['Команды','help','помощь справка инструкции'],['Подключения','api','доступ ChatGPT Grok OpenAI вход ключ модель'],['InstaBox','boxcpu','машина сервер консоль диагностика'],
- ['Гости','people','личка .ai доступ права разрешенные пользователи видео'],['Персонаж','smile','стиль общения промпт поведение характер'],
+ ['Гости','people','личка .ai доступ права разрешенные пользователи видео'],['Персонажи','smile','стиль общения промпт поведение характер'],
  ['Codex CLI','ring','effort проект агент действия сервер'],['Статистика','stats','данные использование токены скорость'],
  ['Настройки','tune','поведение Telegram режим .ai пауза ответы видимость']]
-const pageGroups=[['Рабочее место',[0,5,12]],['Управление',[9,10,3,4,13]],['Интеграции',[1,7,2,11,8]]]
+pagesUI.push(
+ ['Права доступа','shield','наборы разрешений квоты гости'],
+ ['Контекст чатов','list','диалоги память глубина'],
+ ['Изображения','pic','фото качество генерация стиль'],
+ ['Видео и GIF','video','камера анимация звук голос ffmpeg'],
+ ['Галерея','layers','история версии фото сравнение'],
+ ['Файлы','file','файловый менеджер редактор код импорт экспорт zip'],
+ ['Проекты','box','снимки откат изменения история codex'],
+ ['Мониторинг','log','нагрузка сервер instabox ресурсы'],
+ ['Очередь','clock','задачи стоп отмена'],
+ ['Лимиты и расход','stats','потребление токены квоты'],
+ ['Анимации','bolt','конструктор редактор motion'],
+ ['Автоматизации','cal','расписание задачи напоминания сводки'],
+ ['Журнал ошибок','log','события диагностика'],
+ ['Резервные копии','cloud','бэкап откат'],
+ ['Безопасность','lock','вход сессия журнал действий'],
+ ['Библиотека','star','промпты избранные ответы экспорт'])
+const pageGroups=[['Работа',[0,5,12,22,25],'home'],['Общение',[9,14,10,4,15,29],'people'],['Студия',[16,17,18,3,24],'brush'],['Сервер',[11,20,19,8,21,23],'boxcpu'],['Интеграции',[1,7,2],'api'],['Система',[13,26,27,28],'tune']]
+let expandedGroup=1
+const extraPages=[permissionsPage,roomsPage,()=>mediaPage(false),()=>mediaPage(true),galleryPage,filesPage,projectsPage,metricsPage,queuePage,limitsPage,gallery,jobsPage,errorsPage,backupsPage,securityPage,libraryPage]
 const ownerUI=()=>state.adminTools?.owner??!!state.guests
-const visiblePage=i=>i===9?!!state.guests:i===11?ownerUI():true
+const visiblePage=i=>[9,14].includes(i)?!!state.guests:[3,11,15,19,20,21,22,23,24,25,26,27,28,29].includes(i)?ownerUI():[16,17,18].includes(i)?!!state.media2:true
 const num=n=>Number(n||0).toLocaleString('ru-RU'), sec=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2})+' с'
 const act=(a,t,k='',id='',v='',cls='')=>`<button type="button" class="${cls}" data-a="ui-${a}" data-id="${esc(id)}" data-v="${esc(v)}">${k?icon(k):''}${esc(t)}</button>`
 const glyph=(a,t,k,id='',cls='')=>`<button type="button" class="bare ${cls}" data-a="ui-${a}" data-id="${esc(id)}" title="${esc(t)}" aria-label="${esc(t)}">${icon(k)}</button>`
@@ -571,7 +800,7 @@ function showStudio(kind,title,body){
  if(!drawer.open)lastFocus=document.activeElement
  drawerKind=kind;drawer.className='drawer '+kind;drawer.setAttribute('aria-label',title)
  drawer.innerHTML=`<div class="drawerTitle"><h2>${esc(title)}</h2>${glyph('close','Закрыть','close')}</div>${body}`
- if(!drawer.open)drawer.showModal()
+ if(!drawer.open)drawer.showModal();drawer.scrollTop=0
  document.body.classList.add('dialogOpen')
  drawer.querySelector('input:not([type=checkbox])')?.focus()
 }
@@ -581,7 +810,14 @@ function navPage(i){
  const [title,key]=pagesUI[i]
  return `<button type="button" title="${esc(title)}" aria-label="${esc(title)}" data-a="tab" data-id="${i}" ${tab===i?'aria-current="page"':''}>${icon(key)}<span>${esc(title)}</span>${i===9?'<small>'+num(state.guests.users.length)+'</small>':''}</button>`
 }
-function navLinks(){return pageGroups.map(([t,ids])=>'<div class="menuGroup"><small>'+t+'</small>'+ids.filter(visiblePage).map(navPage).join('')+'</div>').join('')}
+function navLinks(mobile=false){
+ return pageGroups.map(([t,ids,ic],j)=>{
+   let list=ids.filter(visiblePage),expanded=mobile||!j||j===expandedGroup
+   if(!list.length)return ''
+   let cap=j&&!mobile? `<button class="groupBtn" type="button" aria-expanded="${expanded}" data-a="ui-v-group" data-id="${j}" aria-label="${t}" title="${t}">${icon(ic)}<span>${t}</span>${icon('next')}</button>`:`<small>${t}</small>`
+   return `<div class="menuGroup${j?' grouped':''}">${cap}${expanded?list.map(navPage).join(''):''}</div>`
+ }).join('')
+}
 function navBlock(){
  let title=isPreview?'Демо':ownerUI()?'Владелец':'Администратор'
  return `<aside class="rail"><button type="button" class="krLogo" data-a="tab" data-id="0" aria-label="krashBot">${logo}</button>
@@ -600,14 +836,19 @@ function render(){
  if(!visiblePage(tab))tab=0
  let y=window.scrollY,enter=tab!==lastPage
  lastPage=tab
- if(enter){dirty=false;guestQuery='';guestType='all'}
- const sections=[dash,accounts,services,appearance,memPanel,chatPage,guidePanel,connections,computer,guestPanel,personaPanel,codexPanel,analytics,optionsPanel]
+ if(enter){
+   $('toast').textContent='';dirty=false;guestQuery='';guestType='all'
+   const g=pageGroups.findIndex(x=>x[1].includes(tab))
+   if(g>0)expandedGroup=g
+ }
+ syncMotions()
+ const sections=[dash,accounts,ownerUI()?services:modelCatalog,appearance,memoryPage,chat2,guidePanel,connections,computer,guestPanel,personas2,codexPanel,analytics,settings2,...extraPages]
  const oldScroll=root.querySelector('.rail nav')?.scrollTop||0
  const modelDraft=tab===7&&dirty?$('accountModel')?.value:null
  root.className='workspace'+(sideSmall?' collapsed':'')+(stopped?' still':'')
  root.innerHTML=navBlock()+`<div class="workbody">${topBar()}<div class="pane content${enter?' enter':''}" data-screen="${tab}">${sections[tab]()}</div></div>`
  if(isPreview)document.querySelectorAll('input[type=password]').forEach(x=>{x.disabled=true;x.placeholder='Демо · ввод отключён'})
- if(offlineDemo)root.querySelectorAll('a[href]').forEach(a=>{a.removeAttribute('href');a.title='Ссылки отключены в демо'})
+ if(isPreview)root.querySelectorAll('a[href]:not([href^="blob:"])').forEach(a=>{a.removeAttribute('href');a.title='Ссылки отключены в демо'})
  const menu=root.querySelector('.rail nav')
  menu.scrollTop=oldScroll
  if(enter)menu.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
@@ -615,8 +856,10 @@ function render(){
  if(tab===11)filterEffort()
  if(tab===3&&$('sample'))preview()
  liveTyping()
- if(tab===3&&$('fxGrid'))fillMotion();else clearInterval(motionTimer)
+ if($('fxGrid'))fillMotion();else clearInterval(motionTimer)
  if(tab===0)paintOrbit()
+ if(tab===19)paintCode()
+ watchJobs()
  if($('activityGraph'))graphEvents()
  if(enter)window.scrollTo(0,0);else window.scrollTo(0,y)
 }
@@ -644,6 +887,7 @@ function memPanel(){
 }
 async function studioAction(a,b){
  if(busy||!state)return
+ if(a.startsWith('v-'))return handleV2(a.slice(2),b).catch(reportUI)
  if(a==='close')return closeStudio()
  if(a==='server-draft'&&ownerUI()){
     if(working)return toast('Дождись завершения текущего запроса')
@@ -651,7 +895,7 @@ async function studioAction(a,b){
     if(state.values['Codex CLI · Запуск']==='off')return toast('Включи запуск Codex CLI и сохрани настройки')
     if(attachment)return toast('Сначала убери вложение в чате')
     if(draft.trim()&&!confirm('Заменить черновик чата командой /server?'))return
-    chain=null;searching=false;preferredFile='';draft='/server ';mode='account';tab=5
+    chain=null;sourceIDs=[];searching=false;preferredFile='';draft='/server ';mode='account';tab=5
     moveChat();toast('Добавь задание после /server и отправь сообщение')
     return
  }
@@ -661,19 +905,21 @@ async function studioAction(a,b){
     return preview()
  }
  if(['brief','expand','restore'].includes(a)){briefSample=a==='brief';moreDemo=a==='expand';return preview()}
- if(a==='allpages')return showStudio('pages','Все разделы','<div class="allPages">'+navLinks()+navPage(6)+'</div>')
+ if(a==='allpages')return showStudio('pages','Все разделы','<div class="allPages">'+navLinks(true)+navPage(6)+'</div>')
  if(a==='sidebar'){sideSmall=!sideSmall;root.classList.toggle('collapsed',sideSmall);return}
  if(a==='profile')return showStudio('profile',isPreview?'Демонстрация':ownerUI()?'Владелец':'Администратор',
   '<p>'+(isPreview?'Все данные вымышлены. Изменения действуют до перезагрузки.':'ID '+esc(state.admin)+' · Сеанс до '+new Date(Number(sessionStorage.until)).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}))+'</p><div class="row">'+(isPreview?act('reset','Сбросить демо','reload'):button('logout','Выйти из панели','out','warn'))+'</div>')
  if(a==='reset'){if(confirm('Вернуть исходные демоданные?'))location.reload();return}
  if(a==='refresh'){
     if(!canLeave())return
+    if(tab===21)return wsRun('metrics')
+    if(tab===19||tab===20)return wsRun('inspect')
     if(isPreview){render();toast('Демоданные обновлены');return}
     if(tab===7||tab===8)return serverOp(tab===7?'status':'info')
     return run('state')
  }
  if(a==='motion'){
-    stopped=!stopped;root.classList.toggle('still',stopped)
+    stopped=!stopped;saveSkin();if(tab===13)document.querySelector('[name=motionPref]').value=stopped?'stop':'play';root.classList.toggle('still',stopped)
     fxPlay=!stopped
     if(tab===5)liveTyping()
     const btn=document.querySelector('.pauseMotion')
@@ -707,6 +953,7 @@ async function studioAction(a,b){
 }
 async function studioSubmit(f){
  if(busy||!state)return
+ if(f.dataset.studio==='v2')return submitV2(f).catch(reportUI)
  if(f.dataset.studio==='guest')return guestSubmit(f)
  const patch=Object.fromEntries(new FormData(f))
  if(f.dataset.studio==='model')return updateStudio('codexmodel',{value:patch.value.trim()},'Модель ChatGPT сохранена')
@@ -729,11 +976,12 @@ async function updateStudio(op,data,notice){
     if(!state||session!==state.admin)return
     if(response.candidate){guestCandidate(response.candidate);return}
     if(op==='codexmodel'){delete preset.account;if(mode==='account')chain=null}
+    if(state.values?.['Codex CLI · Проект']!==response.values?.['Codex CLI · Проект'])wsV=metricsV=editingV=null
     state=response;dirty=false;closeStudio();render()
     toast((isPreview?'Демо · ':'')+notice)
  }catch(e){
     if(drawer.open&&$('drawError'))$('drawError').textContent=e.message
-    else toast(e.message)
+    else reportUI(e)
  }finally{
     buttons.forEach(el=>el.disabled=false);current.removeAttribute('aria-busy');busy=false
  }
@@ -743,6 +991,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='guestQuery'){guestQuery=e.target.value;showGuestList()}
  if(e.target.id==='accountModel')markModel()
  if(e.target.name==='Codex CLI · Модель')filterEffort()
+ if(e.target.closest('form[data-kind=media]'))dirty=true
  if(e.target.closest('form[data-studio=preferences]')){dirty=true;updateForm(e.target)}
 })
 document.addEventListener('keydown',e=>{
@@ -819,16 +1068,17 @@ function readiness(){
 function dash(){
  const [label,ok]=readiness(),model=personal().account_default?personal().codex||'ChatGPT · авто':activeModel().model
  const guest=state.guests
- const picks=[[9,'Права гостей','people','lilac'],[7,'Сменить модель','layers','sky'],[10,'Стиль общения','smile','orange'],[11,'Параметры Codex','ring','mint'],[3,'Анимации ответов','brush','lilac'],[4,'Память','memory','sky']].filter(x=>visiblePage(x[0])).slice(0,4)
+ const picks=[[9,'Права гостей','people','lilac'],[16,'Создать картинку','pic','sky'],[10,'Стиль общения','smile','orange'],[20,'Проекты Codex','ring','mint'],[7,'Сменить модель','layers','sky'],[3,'Анимации ответов','brush','lilac'],[4,'Память','memory','sky']].filter(x=>visiblePage(x[0])).slice(0,4)
  let links=picks.map(([i,title,k,tone])=>`<button data-a="tab" data-id="${i}"><i class="sig ${tone}">${icon(k)}</i><b>${title}</b>${icon('next')}</button>`).join('')
  return `<section class="summaryHero">
  <canvas id="ribbon" aria-hidden="true"></canvas>
  <div class="heroCopy"><div class="heroLine">${badgeUI(label,ok)}<span class="botHandle">@krashcodeBot</span></div>
- <h2>krashBot</h2><div class="modelCaption">${icon('star')}<b title="${esc(model)}">${esc(model)}</b><span></span><em>${ok?'Команды .ai включены':'Команды .ai недоступны'}</em></div>
+ <h2>krashBot <span class="release">2.0</span></h2><div class="modelCaption">${icon('star')}<b title="${esc(model)}">${esc(model)}</b><span></span><em>${ok?'Команды .ai включены':'Команды .ai недоступны'}</em></div>
  <div class="heroButtons">${gotoBtn(5,'Открыть чат','chat','primary')}${gotoBtn(13,'Настроить','tune','glass')}</div></div></section>
+ ${pulseBar()}
  ${statStrip()}
  <div class="widgets"><section id="chartBlock">${graphInside()}</section><section class="quickLinks"><h2>Быстрые действия</h2>${links}</section></div>
- <div class="below">${guest?guestSummary():''}${serviceSummary()}</div>`
+ <div class="below">${guest?guestSummary():''}${serviceSummary()}</div>${ownerUI()?recentEvents():''}`
 }
 function statStrip(){
  let [total,i,o,s]=state.stats
@@ -1001,11 +1251,12 @@ function codexPanel(){
  const fields=list=>prefFields(list.map(k=>'Codex CLI · '+k))
  return banner('ring','Codex CLI на InstaBox','Обнови список моделей и проектов после подключения ChatGPT.',act('cxRefresh','Обновить список','reload'))+
  prefsForm(`<div class="pairGrid"><section><h2>Модель и проект</h2><div class="prefGrid single">${fields(['Проект','Модель','Effort','Контекст','Итог'])}</div></section>
- <section><h2>Запуск и права</h2><div class="prefGrid single">${fields(['Запуск','Доступ','Лимит действий','Команды .ai'])}</div><p>Только владелец может отправить задание через /server. Сначала сохрани настройки проекта.</p>${act('server-draft','Подготовить задание в чате','chat')}</section></div>`)+
- `<div class="row between">${gotoBtn(8,'Статус InstaBox')}${act('cxForget','Сбросить контекст','reload','','','warn')}</div>`
+ <section><h2>Запуск и права</h2><div class="prefGrid single">${fields(['Запуск','Доступ','Лимит действий','Время','Параллельность','Команды .ai'])}</div><p>Только владелец может отправить задание через /server. Сначала сохрани настройки проекта.</p>${act('server-draft','Подготовить задание в чате','chat')}</section></div>`)+
+ `<div class="row between">${gotoBtn(8,'Статус InstaBox')}${gotoBtn(20)}${gotoBtn(19)}${act('cxForget','Сбросить контекст','reload','','','warn')}</div>`
 }
 
-const grants={text:['Текст','chat','Ответы и продолжение диалога'],gptimage:['Картинки','pic','Рисование и правка фотографий'],gptgif:['GIF','bolt','Короткие зацикленные анимации'],gptclip:['Видео','video','MP4 без звука']}
+const grants={text:['Текст','chat','Ответы и продолжение диалога'],gptimage:['Картинки','pic','Генерация изображений'],gptgif:['GIF','bolt','Короткие зацикленные анимации'],gptclip:['Видео','video','MP4 без звука']}
+Object.assign(grants,{edit:['Правки','pen','Редактирование изображений'],voice:['Голосовые','log','Распознавание речи'],analyze:['Анализ файлов','file','Разбор вложений'],files:['Создание файлов','download','Документы и архивы'],search:['Интернет','find','Поиск информации'],memory:['Память','memory','Долговременное запоминание']})
 const rightsUI=allow=>Object.keys(grants).filter(k=>allow.includes(k))
 const personUI=u=>`<div class="person"><b class="avatar tone${String(u.id).slice(-1)%4}">${esc((u.name||'').replace(/^@/,'').slice(0,1).toUpperCase()||'?')}</b><div><b>${esc(u.name)}</b><small>ID ${esc(u.id)}</small></div></div>`
 const guestsSorted=()=>state.guests.users.filter(u=>(!guestQuery||(u.name+' '+u.id).toLowerCase().includes(guestQuery.toLowerCase().trim()))&&(guestType==='all'||(guestType==='none'?!u.allow.length:u.allow.includes(guestType))))
@@ -1018,7 +1269,7 @@ function guestPanel(){
  const g=state.guests
  return `<section class="guestHeader"><div class="sectionHead"><h2>Личные сообщения</h2>${badgeUI(g.enabled&&state.values.listening==='1'?'Ответы включены':'На паузе',g.enabled&&state.values.listening==='1')}</div>
  <p>Гости могут вызвать <code>.ai</code> в твоей личке и продолжить диалог реплаем. Они расходуют лимит ChatGPT и не получают доступ к панели и серверу.</p>
- <div class="row">${act('g-add','Добавить гостя','plus','','','primary')}${act('g-power',g.enabled?'Приостановить для всех':'Включить для всех',g.enabled?'pause':'play')}${state.values.listening!=='1'?gotoBtn(13,'Включить команды .ai'):''}</div></section>
+ <div class="row">${act('g-add','Добавить гостя','plus','','','primary')}${gotoBtn(14)}${act('g-power',g.enabled?'Приостановить для всех':'Включить для всех',g.enabled?'pause':'play')}${state.values.listening!=='1'?gotoBtn(13,'Включить команды .ai'):''}</div></section>
  <section><div class="sectionHead guestTools"><h2>Список гостей <small>${g.users.length}</small></h2><div class="searchBox">${icon('find')}<input id="guestQuery" aria-label="Найти гостя" placeholder="Имя или Telegram ID" value="${esc(guestQuery)}"></div>
  <select id="guestType" aria-label="Фильтр по правам">${options({all:'Все права',...Object.fromEntries(Object.entries(grants).map(([v,f])=>[v,f[0]])),none:'Всё отключено'},guestType)}</select></div>
  <div id="guestList">${guestList()}</div></section>`
@@ -1034,7 +1285,9 @@ function guestCandidate(u){
  const fresh=!!u.nonce
  showStudio('guest',fresh?'Подтверди гостя':'Права гостя',`<form data-studio="guest" data-id="${esc(u.id)}" data-version="${esc(u.version||'')}" data-nonce="${esc(u.nonce||'')}">
  ${personUI(u)}${fresh?'<p>Сверь Telegram ID. Доступ сохранится, даже если человек сменит имя.</p>':''}
+ <div class="vList"><label>Шаблон прав<select id="accessTemplate">${options(rightPresets,'custom')}</select></label></div>
  <div class="grantList">${Object.entries(grants).map(([k,[t,ic,d]])=>`<label class="grant"><i class="sig">${icon(ic)}</i><span><b>${t}</b><small>${d}</small></span><input type="checkbox" name="allow" value="${k}" ${(u.allow||['text']).includes(k)?'checked':''} role="switch" aria-label="${t}"></label>`).join('')}</div>
+ ${fresh?'<p>После добавления можно настроить модель, персонажа, квоты и автоответ.</p>':guestExtras(u)}
  <div id="drawError" role="alert"></div><button class="primary accept" type="submit">${icon('check')}${fresh?'Разрешить доступ':'Сохранить права'}</button>
  ${fresh?'':`<div class="row between">${act('g-forget','Очистить ветки','reload',u.id)}${act('g-drop','Отозвать доступ','close',u.id,'','warn')}</div>`}</form>`)
 }
@@ -1061,7 +1314,13 @@ function guestSubmit(f){
  const d=new FormData(f)
  if(f.dataset.lookup)return updateStudio('guest',{action:'lookup',value:d.get('value').trim()})
  const {id,version,nonce}=f.dataset
- return updateStudio('guest',{action:nonce?'add':'rights',allow:d.getAll('allow'),...(nonce?{nonce}:{id,version})},nonce?'Гость добавлен':'Права обновлены')
+ const auto=String(d.get('auto')||'').trim()
+ const prev=state.guests.users.find(u=>u.id===id)
+ if(auto&&auto!==prev?.auto&&!confirm('Включить автоматическую отправку ответа этому контакту?'))return
+ const model=d.get('model')||'',choices=d.getAll('choices')
+ if(choices.length&&model&&!choices.includes(model))choices.unshift(model)
+ let extra=nonce||!state.v2?{}:{profile:d.get('profile'),model,choices,auto,quota:Object.fromEntries(quotaKeys.map(k=>[k,Number(d.get('q-'+k))]))}
+ return updateStudio('guest',{...extra,action:nonce?'add':'rights',allow:d.getAll('allow'),...(nonce?{nonce}:{id,version})},nonce?'Гость добавлен':'Права обновлены')
 }
 
 let demoPending
@@ -1091,7 +1350,7 @@ function makeDemo(data){
  for(let [k,d] of Object.entries(cx))add('Codex CLI · '+k,d,Object.keys(d)[0])
  return data
 }
-function simulate(op,d){
+function simulate(op,d){demoChange(op,d)
  if(op==='codexmodel')state.personal.codex=d.value
  if(op==='guest'){
    let g=state.guests,u=g.users.find(x=>x.id===d.id)
@@ -1121,5 +1380,677 @@ function demoForget(id){
  state.facts=state.facts.filter(([n])=>String(n)!==id);render();toast('Демо · запись удалена')
 }
 
-init();
+
+// v2 extensions share the original encrypted transport and session lifecycle.
+const vData=()=>state?.v2||{}, listV=type=>vData()[{profile:'profiles',favorite:'favorites',prompt:'prompts',job:'jobs',room:'rooms'}[type]]||[]
+const itemV=(type,id)=>listV(type).find(x=>String(x.id)===String(id))
+const valText=(k,t,v='',attr='',kind='text')=>`<label class="prefField"><span>${esc(t)}</span><input name="${k}" type="${kind}" value="${esc(v)}" ${attr}></label>`
+const valArea=(k,t,v='',attr='')=>`<label class="prefField"><span>${esc(t)}</span><textarea rows="4" name="${k}" ${attr}>${esc(v)}</textarea></label>`
+const valPick=(k,t,opts,v)=>`<label class="prefField"><span>${esc(t)}</span><select name="${k}">${options(opts,v)}</select></label>`
+const asOpts=a=>Object.fromEntries(a.map(x=>[x,x]))
+const mini=(a,t,ic,id='',value='',c='')=>act('v-'+a,t,ic,id,value,c)
+const formV=(type,body,id='',caption='Сохранить')=>`<form data-studio="v2" data-kind="${type}" data-id="${esc(id)}" autocomplete="off">${body}<div class="saveRow"><small role="alert" class="vErr"></small><button type="submit" class="primary">${icon('check')}${esc(caption)}</button></div></form>`
+const rowsV=(list,render,no='Пока записей нет')=>'<div class="vList">'+(list.length?list.map(render).join(''):'<p class="zero">'+esc(no)+'</p>')+'</div>'
+const lineV=(name,sub,buttons='',ic='')=>`<div class="vLine">${ic?'<span class="sig">'+icon(ic)+'</span>':''}<div class="vMeta"><strong>${esc(name)}</strong><small>${esc(sub)}</small></div><div class="row">${buttons}</div></div>`
+const dtV=s=>s?new Date(s*1000).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):'Нет данных'
+const bytesV=s=>s>=1073741824?(s/1073741824).toFixed(2)+' ГБ':s>=1048576?(s/1048576).toFixed(1)+' МБ':s>=1024?Math.ceil(s/1024)+' КБ':num(s)+' Б'
+const jumpV=(...ids)=>'<div class="row">'+ids.filter(visiblePage).map(i=>gotoBtn(i)).join('')+'</div>'
+const stateChange=(action,body={},text='Изменения сохранены')=>updateStudio('v2',{action,...body},text)
+function reportUI(err){const el=drawer.open?drawer.querySelector('.vErr'):null;if(el)el.textContent=err.message;else toast(err.message)}
+function saveBlob(bytes,name,mime='application/octet-stream'){
+ const url=URL.createObjectURL(new Blob([bytes],{type:mime})),a=document.createElement('a')
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),20000)
+}
+const skinKey='krashbot-skin-2'
+function saveSkin(){try{if(!isPreview)localStorage.setItem(skinKey,JSON.stringify({...document.documentElement.dataset,stopped}))}catch{}}
+function loadSkin(){
+ try{if(isPreview)return;let x=JSON.parse(localStorage.getItem(skinKey)||'{}');Object.assign(document.documentElement.dataset,{tone:x.tone||'dark',accent:x.accent||'violet'});stopped=x.stopped??motionPref.matches;fxPlay=!stopped}catch{}
+}
+function syncMotions(){
+ const extra=vData().motionExtra||[]
+ if(extra.length){motionBook.splice(50,10,...extra);motionGroups[5]='Орбиты'}
+}
+function settings2(){
+ let d=document.documentElement.dataset
+ return `<section><h2>Внешний вид панели</h2><p>${isPreview?'Новая тема действует до перезагрузки демо.':'Настройки сохраняются в этом браузере.'}</p>
+ <div class="vThree">${valPick('tone','Тема',{dark:'Графит',light:'Светлая'},d.tone)}${valPick('accent','Акцент',{violet:'Лаванда',blue:'Сапфир',mint:'Мята',rose:'Роза'},d.accent)}${valPick('motionPref','Анимации',{play:'Включены',stop:'Уменьшить движение'},stopped?'stop':'play')}</div></section>`+(ownerUI()?optionsPanel():jumpV(1,7,10))
+}
+function memoryPage(){
+ const auto=!!vData().autoMemory
+ return (state.v2?banner('list','Память и контекст','Сохраняй только те данные, которыми хочешь делиться с моделью. История чатов настраивается отдельно.',gotoBtn(15))+banner('memory','Автозапоминание · '+(auto?'включено':'выключено'),'Ручное добавление фактов доступно в любом режиме.',mini('auto-memory',auto?'Выключить':'Включить',auto?'pause':'play')):'')+memPanel()
+}
+function chat2(){
+ let sources=sourceIDs.length?banner('pic','Версии '+sourceIDs.map(x=>'№ '+x).join(', '),'Укажи изменения в сообщении. Для правки выбери ChatGPT и «Авто», для анимации выбери GIF или MP4. Один источник можно использовать с Grok API.',mini('unsource','Убрать','close')):''
+ return sources+chatPage()+(state.v2?jumpV(29,18):'')
+}
+const rightPresets={custom:'Свой набор',chat:'Только общение',creative:'Творчество',all:'Все пользовательские функции'}
+const quotaKeys=['text','gptimage','gptgif','gptclip','files']
+const rightsOf={chat:['text'],creative:['text','gptimage','gptgif','gptclip','edit'],all:Object.keys(grants)}
+const rolesV=()=>({'':'По умолчанию',...Object.fromEntries(listV('profile').map(x=>[x.id,x.name]))})
+function guestExtras(u){
+ if(!state.v2)return ''
+ return `<details class="vMore"><summary>Модель и персонаж</summary>${valPick('model','Модель',{'':'По умолчанию',...asOpts(vData().models||[]),...(u.model?{[u.model]:u.model}:{})},u.model)}${valPick('profile','Персонаж',rolesV(),u.profile)}
+ ${vData().models?.length?`<p>Разрешить гостю переключать модели через .ai /models</p><div class="grantList">${vData().models.map(m=>`<label class="grant"><i class="sig">${icon('chat')}</i><span style="overflow-wrap:anywhere">${esc(m)}</span><input type="checkbox" name="choices" value="${esc(m)}" ${u.choices?.includes(m)?'checked':''} aria-label="${esc(m)}"></label>`).join('')}</div><small>Без отметок действует одна назначенная модель. При выборе нескольких основная входит в список.</small>`:'<small>Список появится после обновления каталога моделей.</small>'}</details>
+ <details class="vMore"><summary>Личные лимиты</summary><p>Суточные лимиты сбрасываются в полночь UTC. 0 означает без дополнительного ограничения.</p><div class="vTwo">${quotaKeys.map(k=>valText('q-'+k,grants[k][0],u.quota?.[k]||0,'min="0" step="1"','number')).join('')}</div></details>
+ <details class="vMore" ${u.auto?'open':''}><summary>Автоответчик · ${u.auto?'включён':'выключен'}</summary>${valArea('auto','Ответ на обычное сообщение без реплая. Оставь пустым для отключения.',u.auto,'maxlength="500"')}</details>`
+}
+function permissionsPage(){
+ let list=state.guests.users
+ return banner('shield','Права по контактам','Нажми на пользователя, чтобы выбрать шаблон, настроить модель, квоты и автоответчик.',gotoBtn(9))+
+ section('Матрица доступа',`<div class="dataTable"><table><thead><tr><th>Гость</th>${Object.values(grants).map(([t])=>'<th>'+esc(t)+'</th>').join('')}</tr></thead><tbody>${list.map(u=>'<tr><td>'+act('guest',u.name,'pen',u.id)+'</td>'+Object.keys(grants).map(k=>u.allow.includes(k)?'<td class="ok">✓</td>':'<td>—</td>').join('')+'</tr>').join('')}</tbody></table></div>${list.length?'':'<p>Пока нет гостей.</p>'}`)+section('Наборы разрешений',rowsV(Object.entries(rightsOf),([key,ks])=>lineV(rightPresets[key],ks.map(k=>grants[k][0]).join(' · '),'','shield')))
+}
+const roleFields={name:'Имя',prompt:'Системный промпт',character:'Характер',style:'Манера общения',humor:'Юмор',emoji:'Эмодзи',length:'Длина ответа',formality:'Формальность',slang:'Сленг',address:'Обращение',instructions:'Инструкции',examples:'Примеры диалогов'}
+function personas2(){
+ if(!state.v2)return personaPanel()
+ let v=vData()
+ return `<section><div class="sectionHead"><h2>Мои профили</h2><div class="row">${mini('import-role','Импорт','up')}<input type="file" id="roleFile" hidden accept=".json,application/json">${mini('edit','Создать','plus','','profile','primary')}</div></div>
+ ${rowsV(listV('profile'),p=>lineV(p.name,[p.style,p.character,p.address].filter(Boolean).join(' · '),(v.active===p.id?badgeUI('Активен'):mini('activate','Применить','check',p.id))+mini('edit','Изменить','pen',p.id,'profile')+mini('export-role','JSON','download',p.id)+mini('delete','Удалить','close',p.id,'profile','warn'),'smile'),'Создай профиль или импортируй JSON. Готовые стили доступны ниже.')}
+ <div class="row">${v.active?mini('activate','Вернуться к обычным стилям','reload'):''}${gotoBtn(15,'Назначить чату')}${gotoBtn(14,'Назначить гостю')}</div></section>`+personaPanel()
+}
+function profileEditor(p={}){
+ const field=k=>['prompt','examples','instructions'].includes(k)?valArea(k,roleFields[k],p[k],'maxlength="1200"'):valText(k,roleFields[k],p[k],k==='name'?'required maxlength="48"':'maxlength="120"')
+ showStudio('vWide',p.id?'Редактирование профиля':'Новый персонаж',formV('profile',field('name')+field('prompt')+'<div class="vTwo">'+Object.keys(roleFields).slice(2,10).map(field).join('')+'</div>'+field('instructions')+field('examples')+'<div class="vPreview"><small>Предпросмотр инструкций для модели</small><p id="rolePreview"></p></div>',p.id))
+ previewRole()
+}
+function previewRole(){
+ if(!$('rolePreview'))return
+ let d=new FormData(drawer.querySelector('form'))
+ $('rolePreview').textContent=Object.entries(roleFields).filter(([k])=>d.get(k)?.trim()).map(([k,t])=>t+' · '+d.get(k)).join('\n')||'Заполни поля, чтобы увидеть настройки персонажа.'
+}
+const modesV={auto:'Авто',text:'Только текст',on:'Все доступные',off:'Выключен'}
+function roomsPage(){
+ return banner('list','История по чатам','Бот учитывает только доступные ему сообщения. В чате вызови .ai /context, чтобы настроить чтение.',gotoBtn(4))+
+ section('Чаты и темы',rowsV(listV('room'),r=>lineV(r.name||r.id,[modesV[r.mode],r.depth+' сообщений',rolesV()[r.profile]||''].join(' · '),mini('edit','Настроить','tune',r.id,'room'),'chat'),'Здесь появятся чаты после первого обращения.'))
+}
+const laneNames={text:'Текст',media:'Медиа',server:'Сервер'}
+function queuePage(){
+ let q=vData().queue||[]
+ return banner('clock','Очереди задач','Указана позиция среди ожидающих заданий. Запущенные задания Codex можно остановить в проектах.',gotoBtn(20))+
+ '<div class="vThree">'+Object.entries(laneNames).map(([k,name])=>section(name,rowsV(q.filter(x=>x.lane===k),x=>lineV(x.position?'Ожидает · № '+x.position:'Выполняется','ID '+x.uid+' · '+dtV(x.at),x.position?mini('cancel','Отменить','close',x.id,'','warn'):badgeUI('В работе')),'Очередь свободна'))).join('')+'</div>'
+}
+function eventLog(events){
+ return rowsV(events,x=>lineV(x.event||x.action,(x.project?x.project+' · ':'')+dtV(x.at),badgeUI(x.status||'—',!failedV(x)),'log'),'Событий пока нет')
+}
+const failedV=x=>/error|fail|ошиб|отказ|denied|timeout|тайм-аут/i.test(x.status)
+function recentEvents(){
+ const log=vData().audit||[]
+ return section('Последние события',eventLog(log.slice(0,4))+jumpV(26,28))
+}
+function errorsPage(){return section('Ошибки и предупреждения',eventLog((vData().audit||[]).filter(failedV)))+jumpV(21,28)}
+function securityPage(){
+ return banner('lock','Сеанс управления',isPreview?'Данные вымышлены. Запросы к серверу заблокированы.':'Владелец · '+state.admin+' · сеанс до '+dtV(Number(sessionStorage.until)/1000),act('profile','Профиль','people'))+section('Журнал действий',eventLog(vData().audit||[]))+jumpV(1,14,27)
+}
+function backupsPage(){
+ return banner('cloud','Копии базы данных','Копии хранятся на сервере. Перед восстановлением останови бота и сохрани текущие данные. Ключи и файлы приложения сохраняй отдельно.',mini('backup','Создать копию','plus','','','primary'))+section('Сохранённые копии',rowsV(vData().backups||[],x=>lineV(x.name,dtV(x.at)+' · '+bytesV(x.size),'','memory')))
+}
+function libraryPage(){
+ return banner('star','Сохранённые материалы','Перенеси текст в черновик чата. Отправка выполняется отдельно.',mini('export','Экспорт диалогов','download'))+
+ ['prompt','favorite'].map(type=>section(type==='prompt'?'Мои промпты':'Избранные ответы',rowsV(listV(type),x=>lineV(x.name,x.text.slice(0,175),mini('draft','В чат','chat',x.id,type)+mini('edit','Открыть','pen',x.id,type)+mini('delete','Удалить','close',x.id,type,'warn')))+mini('edit','Добавить','plus','',type))).join('')
+}
+const jobNames={reminder:'Напоминание',task:'Задание ИИ',digest:'Сводка'}
+const intervals={0:'Один раз',3600:'Каждый час',86400:'Каждый день',604800:'Каждую неделю'}
+function jobsPage(){
+ return banner('cal','Расписание','Автоматические отправки выключены по умолчанию. Время в этом браузере · '+Intl.DateTimeFormat().resolvedOptions().timeZone,mini('edit','Добавить','plus','','job','primary'))+
+ section('Задания',rowsV(listV('job'),x=>lineV(jobNames[x.kind]+' · '+x.text,[dtV(x.at),intervals[x.interval]].join(' · '),badgeUI(x.enabled?'Включено':'Выключено',x.enabled)+mini('edit','Изменить','tune',x.id,'job')+mini('delete','Удалить','close',x.id,'job','warn'),'cal'),'Заданий пока нет. Создай напоминание или ежедневную сводку.'))
+}
+function editV(type,id,p=itemV(type,id)||{}){
+ if(type==='profile')return profileEditor(p)
+ let body,title
+ if(type==='job'){
+   let d=new Date(p.at?p.at*1000:Date.now()+3600000)
+   let stamp=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+   title='Задание по расписанию'
+   body=valPick('kind','Тип',jobNames,p.kind)+valArea('text','Текст или инструкция',p.text,'required maxlength="800"')+valText('at','Ближайший запуск',stamp,'required','datetime-local')+valPick('interval','Повтор',intervals,p.interval||0)+valPick('enabled','Автоматическая отправка',{0:'Выключена',1:'Включена'},Number(!!p.enabled))
+ }else if(type==='room'){
+   title=p.name||'Контекст чата'
+   body=valPick('mode','Чтение сообщений',modesV,p.mode)+valText('depth','Глубина',p.depth,'min="1" max="100" required','number')+valPick('profile','Персонаж',rolesV(),p.profile)
+ }else{
+   title=type==='favorite'?'Избранный ответ':'Промпт'
+   body=valText('name','Название',p.name,'required maxlength="80"')+valArea('text','Текст',p.text,'required maxlength="4000"')
+ }
+ showStudio('editorV',title,formV(type,body,id))
+}
+document.addEventListener('change',async e=>{
+ let el=e.target
+ if(el.id==='accessTemplate'&&rightsOf[el.value])for(let x of drawer.querySelectorAll('input[name=allow]'))x.checked=rightsOf[el.value].includes(x.value)
+ if(el.name==='allow'&&$('accessTemplate'))$('accessTemplate').value='custom'
+ if(['tone','accent'].includes(el.name)){document.documentElement.dataset[el.name]=el.value;saveSkin()}
+ if(el.name==='motionPref'&&stopped!==(el.value==='stop'))studioAction('motion',{})
+ if(el.id==='roleFile'){
+    let f=el.files[0];el.value='';if(!f)return
+    try{
+       if(f.size>24000)throw Error()
+       const json=JSON.parse(await f.text())
+       if(!json||typeof json.name!=='string')throw Error()
+       profileEditor(Object.fromEntries(Object.keys(roleFields).map(k=>[k,typeof json[k]==='string'?json[k]:''])))
+    }catch{toast('Нужен профиль JSON до 24 КБ с полем name')}
+ }
+})
+document.addEventListener('input',e=>{if(drawer.contains(e.target))previewRole()})
+async function submitV2(f){
+ const {kind:type,id}=f.dataset,d=Object.fromEntries(new FormData(f))
+ if(type==='fact')return stateChange('fact',{id:Number(id),text:d.text})
+ if(type==='media'){
+    let s={...state.media2.settings,...d}
+    for(let k of ['width','duration','fps'])s[k]=Number(s[k])
+    s.loop=String(s.loop)==='true'
+    return updateStudio('media2',{settings:s},'Параметры сохранены')
+ }
+ if(type==='job'){
+    d.at=Math.floor(new Date(d.at).getTime()/1000);d.interval=Number(d.interval);d.enabled=d.enabled==='1'
+    if(d.enabled&&!confirm('Разрешить автоматический запуск и доставку по этому расписанию? Задания ИИ расходуют лимит провайдера.'))return
+ }
+ if(type==='room')d.depth=Number(d.depth)
+ if(id)d.id=id
+ return stateChange(type,{item:d})
+}
+async function handleV2(action,b){
+ const {id,value}=b
+ if(action==='group'){
+   expandedGroup=expandedGroup===+id?-1:+id
+   const nav=root.querySelector('.rail nav'),t=nav.scrollTop
+   nav.innerHTML=navLinks();nav.scrollTop=t
+   nav.querySelector('[data-a="ui-v-group"][data-id="'+id+'"]')?.scrollIntoView({block:'nearest'});return
+ }
+ if(action==='auto-memory')return stateChange('autoMemory',{enabled:!vData().autoMemory})
+ if(action==='edit')return editV(value,id)
+ if(action==='star'){
+    const q=lines[+id];if(!q?.answer)return
+    return editV('favorite','',{name:q.text.slice(0,60),text:q.answer})
+ }
+ if(action==='draft'){
+    if(working||!canLeave()||draft.trim()&&!confirm('Заменить черновик чата?'))return
+    draft=itemV(value,id).text;tab=5;mode=mainMode();chain=null;sourceIDs=[];moveChat();return
+ }
+ if(action==='activate')return stateChange('activate',{id})
+ if(action==='fact')return showStudio('editorV','Изменить запись',formV('fact',valArea('text','Содержание',state.facts.find(x=>String(x[0])===id)?.[2],'required maxlength="400"'),id))
+ if(action==='delete'&&confirm('Удалить запись?'))return stateChange('delete',{type:value,id},'Запись удалена')
+ if(action==='backup')return stateChange('backup',{},'Копия создана')
+ if(action==='cancel'&&confirm('Снять задание с очереди?'))return stateChange('cancel',{id},'Задание отменено')
+ if(action==='export'){
+    const data=isPreview?{text:'Пример диалога\n'+lines.map(q=>q.text+'\n'+(q.answer||'')).join('\n')}:await api('v2',{action:'export'})
+    return saveBlob(data.text,'krashbot-chat.txt','text/plain')
+ }
+ if(action==='import-role')return $('roleFile').click()
+ if(action==='export-role')return saveBlob(JSON.stringify(itemV('profile',id),null,2),'persona.json','application/json')
+ if(action==='period'){periodV=id;render();return}
+ if(action==='unsource'){sourceIDs=[];render();return}
+ if(action.startsWith('media-'))return mediaAction(action.slice(6),id,value)
+ if(action.startsWith('ws-'))return wsAction(action.slice(3),id,value)
+}
+let periodV='day',sourceIDs=[],needGallery=false
+Object.assign(kinds,{clipgif:['MP4 → GIF','bolt'],clipmp4:['GIF → MP4','video'],clipframe:['Извлечь кадр','pic'],clipcompress:['Сжатие видео','video']})
+function pulseBar(){
+ if(!ownerUI())return ''
+ const v=vData(),q=v.queue||[],m=metricsV
+ const warn=(v.audit||[]).filter(failedV).length
+ const entries=[
+  [21,'boxcpu','InstaBox',m?'Ответ · '+dtV(m.at):boxData.node?'Ответ · '+boxData.updated:'Проверить'],
+  [22,'clock','Задачи',q.filter(x=>!x.position).length+' в работе · '+q.filter(x=>x.position).length+' ждут'],
+  [21,'log','CPU',m?.cpuPercent!=null?num(m.cpuPercent)+' %':'Нет данных'],
+  [23,'stats','Лимиты',m?.limits?.length?num(m.limits.length)+' окон':'Нет данных'],
+  [26,'shield','События',warn?warn+' предупрежд.':'Открыть журнал']]
+ return '<div class="vPulse">'+entries.map(([i,k,t,s])=>`<button data-a="tab" data-id="${i}" class="${warn&&i===26?'vAlarm':''}">${icon(k)}<span>${esc(t)}<small>${esc(s)}</small></span></button>`).join('')+'</div>'
+}
+function gaugeV(label,value,pct,info=''){
+ let width=Number.isFinite(pct)?Math.max(0,Math.min(pct,100)):null
+ return `<div class="vGauge"><div class="sectionHead"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>${width==null?'':`<div class="vTrack" role="meter" aria-valuenow="${width}" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100"><i class="${width>=90?'critical':''}" style="width:${width}%"></i></div>`}<small>${esc(info)}</small></div>`
+}
+function providerGauges(){
+ let v=metricsV?.limits||[]
+ return section('Окна использования Codex',v.length?v.map(x=>gaugeV(x.name+' · '+num(x.windowMinutes)+' мин',x.usedPercent==null?'Нет данных':num(x.usedPercent)+' %',x.usedPercent,'Следующее обновление · '+dtV(x.resetsAt))).join(''):'<p>Нет данных. Показания появляются после запроса к серверу, если провайдер передал их через CLI.</p>'+gotoBtn(21,'Мониторинг InstaBox'))+section('Оставшийся лимит ChatGPT','<p>Нет данных от провайдера.</p>'+gotoBtn(14,'Квоты гостей'))
+}
+const sumV=(a,k)=>a.reduce((s,x)=>s+Number(x[k]||0),0)
+const tokenSum=(rows,key)=>rows.some(x=>x[key]!=null)?sumV(rows,key):null
+const amountV=n=>n==null?'Нет данных':num(n)
+function usageTable(rows,key,title){
+ let items=new Map()
+ for(let x of rows){let name=x[key]||'—';if(!items.has(name))items.set(name,[]);items.get(name).push(x)}
+ let view=[...items.entries()].sort((a,b)=>sumV(b[1],'count')-sumV(a[1],'count'))
+ return section(title,`<div class="dataTable"><table><thead><tr><th>${key==='uid'?'ID':key==='model'?'Модель':'Тип'}</th><th>Запросы</th><th>Вход</th><th>Выход</th></tr></thead><tbody>${view.map(([k,a])=>`<tr><td>${esc(key==='kind'?grants[k]?.[0]||k:k)}</td>${['count','input','output'].map(j=>'<td>'+amountV(tokenSum(a,j))+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`)
+}
+function limitsPage(){
+ let u=vData().usage?.[periodV]||{},users=u.users||[],days=u.days||[]
+ const cards=[['Запросы',sumV(users,'count')],['Генерации',sumV(users.filter(x=>['image','video','gif','edit','gptimage','gptclip','gptgif'].includes(x.kind)),'count')],['Входящие',tokenSum(users,'input')],['Исходящие',tokenSum(users,'output')],['Все токены',tokenSum(users,'total')??(tokenSum(users,'input')!=null&&tokenSum(users,'output')!=null?sumV(users,'input')+sumV(users,'output'):null)]]
+ const peak=Math.max(1,...days.map(x=>(+x.input||0)+(+x.output||0)))
+ return `<div class="row between"><div class="row">${Object.entries({day:'День',week:'Неделя',month:'Месяц',all:'Всё время'}).map(([k,t])=>mini('period',t,'',k,'',periodV===k?'primary':'')).join('')}</div>${gotoBtn(12,'Статистика всех версий')}</div>
+ <section><h2>Потребление с версии 2.0</h2><p>Даты указаны по UTC. Суммы учитывают только значения, переданные провайдерами.</p>${users.length?`<div class="vTotals">${cards.map(([k,n])=>`<div><small>${k}</small><strong>${amountV(n)}</strong></div>`).join('')}</div>`:'<p>За этот период данных нет.</p>'}
+ ${days.length?`<div class="vChart" aria-label="Токены по дням">${days.map(x=>`<button type="button" class="vBar" data-day="${esc(x.day)} · ${num(x.count)} запр. · ↑ ${amountV(x.input)} ↓ ${amountV(x.output)}" aria-label="${esc(x.day)} · ${num(x.count)} запросов · ${amountV(x.input)} входящих и ${amountV(x.output)} исходящих"><i style="height:${(+x.input||0)/peak*100}%"></i><i style="height:${(+x.output||0)/peak*100}%"></i></button>`).join('')}</div><div class="row between"><div class="keys"><span>Входящие</span><span>Исходящие</span></div><small id="dateHint">${esc(days[0].day)} — ${esc(days.at(-1).day)}</small></div>`:''}</section>
+ <div class="vTwo">${providerGauges()}</div>${users.length?usageTable(users,'model','По моделям')+usageTable(users,'uid','По пользователям')+usageTable(users,'kind','По категориям'):''}`
+}
+for(let event of ['pointerover','focusin','click'])document.addEventListener(event,e=>{let b=e.target.closest('.vBar');if(b&&$('dateHint'))$('dateHint').textContent=b.dataset.day})
+function mediaPage(video){
+ const m=state.media2,s=m.settings
+ const choices=video?
+ valText('duration','Секунд',s.duration,'required min="1" max="15"','number')+
+ valText('fps','Кадров в секунду',s.fps,'required min="4" max="30"','number')+
+ valPick('width','Ширина, px',asOpts([320,480,640,960,1280]),s.width)+
+ valPick('camera','Камера',{auto:'Авто',static:'Статичная',pan:'Панорама',orbit:'Облёт',dolly:'Наезд'},s.camera)+valPick('loop','Повтор GIF',{true:'Зациклить',false:'Один раз'},String(s.loop)):
+ valPick('size','Размер',{auto:'Авто','1024x1024':'1:1 · 1024 × 1024','1536x1024':'3:2 · 1536 × 1024','1024x1536':'2:3 · 1024 × 1536'},s.size)+valPick('quality','Качество',{auto:'Авто',low:'Черновое',medium:'Среднее',high:'Высокое'},s.quality)+valText('style','Стилистика',s.style,'maxlength="140" placeholder="Например, плёночное фото"')
+ let controls=(video?['gptgif','gptclip','video']:['gptimage','image']).map(k=>mb('mode',kinds[k][0],kinds[k][1],'',k)).join('')
+ return banner(video?'video':'pic',video?'Анимация и видеомодель':'Генерация и редактирование',video?'GIF и MP4 через GPT используют программный рендеринг. Для видеомодели нужен отдельный API Grok.':'Выбери режим чата, опиши результат или прикрепи исходное изображение. Для правок предыдущих работ открой галерею.',gotoBtn(18))+
+ section('Создать в чате',`<div class="row">${controls}</div>`)+section(video?'Параметры анимации':'Параметры изображения','<p>Параметры применяются в пределах возможностей выбранной модели.</p>'+formV('media','<div class="vThree">'+choices+'</div>'))+
+ (video?section('Обработка FFmpeg','<div class="row">'+Object.keys(kinds).filter(k=>k.startsWith('clip')).map(k=>mb('mode',kinds[k][0],kinds[k][1],'',k)).join('')+'</div>')+section('Сервисы',rowsV([['Видеомодель Grok',m.video],['Озвучивание ответов',m.tts],['Распознавание музыки',m.music]],([name,on])=>lineV(name,'',badgeUI(on?'Подключено':'Не подключено',on),'api'))+gotoBtn(7)):'')
+}
+function galleryPage(){
+ const list=state.media2.gallery||[]
+ return banner('layers','История версий','Выбери до двух изображений из одного диалога, чтобы сравнить их или отправить на редактирование. Превью загружаются по запросу.',mini('media-preview','Сравнить','pic'))+
+ `<section><div class="row between"><h2>Версии · ${num(list.length)}</h2>${mini('media-edit','Править в чате','pen')}</div>
+ ${rowsV(list,x=>`<div class="vLine">${x.available&&x.ext==='png'?`<input type="checkbox" class="vPick" aria-label="Версия ${esc(x.tid)}" value="${esc(x.tid)}">`:'<span class="sig">'+icon(x.ext==='png'?'pic':'video')+'</span>'}
+ <div class="vMeta"><strong>№ ${esc(x.tid)} · ${esc(x.ext.toUpperCase())}</strong><small>${esc(dtV(x.at))}${x.parent?' · из № '+esc(x.parent):''}</small></div><div class="row">${x.available?mini('media-preview','Открыть','pic',x.tid)+mini('media-download','Скачать','download',x.tid):badgeUI('Недоступно',false)}</div></div>`,'Пока нет сохранённых результатов.')}</section>`+jumpV(16,17)
+}
+let mediaPreviewURLs=[]
+function releasePreview(){
+ for(let url of mediaPreviewURLs){URL.revokeObjectURL(url);mediaFiles.delete(url)}
+ mediaPreviewURLs=[]
+}
+drawer.addEventListener('close',releasePreview)
+async function mediaAction(cmd,id){
+ const ids=id?[+id]:Array.from(document.querySelectorAll('.vPick:checked'),el=>+el.value)
+ if(!ids.length||ids.length>2)return toast('Выбери одно или два изображения')
+ if(cmd==='edit'){
+    if(working||attachment)return toast('Сначала заверши запрос и убери вложения')
+    sourceIDs=ids;preferredFile='';searching=false;mode='account';tab=5;chain=null;moveChat();return
+ }
+ const stamp=epoch
+ busy=true
+ showStudio('vWide',cmd==='download'?'Скачивание':'Просмотр версий','<div class="vSkeleton" id="mediaProgress" role="status">Получение файла…<i></i><i></i></div>')
+ try{
+   let views=[]
+   for(let tid of ids){
+     const result=isPreview?demoPicture(tid):await api('media2',{tid})
+     const ext=result.ext
+     let url=isPreview?result.url:await assemble({...result,media:ext},stamp,t=>{if($('mediaProgress'))$('mediaProgress').firstChild.textContent=t})
+     if(stamp!==epoch){URL.revokeObjectURL(url);return}
+     mediaPreviewURLs.push(url)
+     views.push(`<div><strong>№ ${num(tid)}</strong>${ext==='mp4'?`<video controls playsinline src="${url}"></video>`:`<img src="${url}" alt="Версия ${tid}">`}<a download="krashbot-${tid}.${esc(ext)}" href="${url}">Скачать ${esc(ext.toUpperCase())}</a></div>`)
+   }
+   showStudio('vWide','Просмотр версий','<div class="vMedia '+(views.length===2?'vTwo':'')+'">'+views.join('')+'</div>')
+   if(cmd==='download')drawer.querySelector('a').click()
+ }catch(err){closeStudio();throw err}finally{busy=false}
+}
+
+// Refresh after a return from Telegram without replacing a form in progress.
+let syncingV=false
+async function syncVisiblePage(gallery=false){
+ const eligible=()=>!isPreview&&state&&token&&!busy&&!boxBusy&&!working&&!dirty&&!attachment&&!drawer.open&&!maker.open&&!modal.open&&!document.hidden&&
+    !document.activeElement?.matches('input,textarea,select')&&!root.querySelector('details[open]')&&
+    ![5,7,8,19,20,21,24].includes(tab)&&(!gallery||tab===18)
+ if(syncingV||!eligible())return
+ const before=state,page=tab
+ syncingV=true
+ try{
+    const fresh=await api('state')
+    if(before!==state||tab!==page||!eligible())return
+    needGallery=false
+    if(JSON.stringify(before)!==JSON.stringify(fresh)){state=fresh;render()}
+ }catch(e){if(state)toast('Не удалось обновить данные. '+e.message)}
+ finally{syncingV=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncVisiblePage()})
+function modelCatalog(){
+ return banner('layers','Доступные сервисы','Список сервисов настраивает владелец. Свои подключения можно указать отдельно.',gotoBtn(7))+
+ section('Модели',rowsV(state.services,s=>lineV(s.name,s.models.map(m=>m.name).join(' · '),badgeUI(s.enabled?'Включён':'Пауза',s.enabled),'api')))
+}
+function validAttachment(f){
+ if(!f)return true
+ const suffix=f.name.split('.').at(-1).toLowerCase()
+ const ok=mode==='convert'||mode==='clipmp4'?suffix==='gif':mode.startsWith('clip')?['mp4','gif'].includes(suffix):['text','account','openai'].includes(mode)||['jpg','jpeg','png','webp'].includes(suffix)
+ if(!ok)toast('Формат файла не подходит для выбранного режима. Прикрепи другой файл.')
+ return ok
+}
+async function sendAsk(args,id){
+ try{return await api('ask',args)}
+ catch(e){
+   if(!e.transport||!token||id!==epoch)throw e
+   await new Promise(resolve=>setTimeout(resolve,900))
+   if(id!==epoch||!token)throw e
+   return api('ask',args)
+ }
+}
+
+// Owner-only project UI. Files are plain text and never run in the browser.
+let metricsV=null,wsV=null,editingV=null,wsPending=false,wsError='',jobTimer=0
+const projectV=()=>state.values['Codex CLI · Проект']||'main'
+const projectReady=()=>wsV?.project===projectV()
+function resetWorkbench(){metricsV=wsV=editingV=null;wsPending=false;wsError='';sourceIDs=[];needGallery=false;dirty=false;clearTimeout(jobTimer);releasePreview()}
+function wsButton(action,t,ic,id='',cls=''){return mini('ws-'+action,t,ic,id,'',cls)}
+function progressWS(){
+ return `<div class="vReport" role="status" id="wsProgress" ${wsPending||wsError?'':'hidden'}>${wsPending?'Запрос к InstaBox…':esc(wsError)}</div>`
+}
+function wsHeader(){
+ return progressWS()+`<section class="vProject"><div class="sectionHead"><span class="row"><i class="sig">${icon('box')}</i><h2>${esc(projectV())}</h2></span><div class="row">${wsButton('inspect','Обновить','reload')}${wsButton('create','Новый проект','plus','', 'primary')}</div></div>
+ ${projectReady()?`<div class="row">${[...new Set([wsV.project,...wsV.projects])].map(name=>wsButton('select',name,'',name,name===wsV.project?'selected':'')).join('')}</div>
+ <div class="row">${gotoBtn(tab===19?20:19)}${isPreview?'<small>Импорт и экспорт ZIP доступны на подключённом сервере.</small>':wsButton('import','Импорт ZIP или файла','up')+'<input type="file" id="projectImport" hidden>'+wsButton('export','Скачать ZIP','download')}${gotoBtn(11)}</div>`:
+ '<p>Загрузи состояние проекта с InstaBox. Если сервер спит, запрос запустит его.</p>'+wsButton('inspect','Загрузить проект','cloud')} </section>`
+}
+function wsRunning(data){
+ let items=data?.running||[]
+ return section('Активные задания',rowsV(items,x=>lineV(x.project+' · '+x.phase,num(x.count)+' действий',wsButton('stop','Остановить','pause',x.id,'warn'),'ring'),'Сейчас ничего не выполняется.')+(data.canRetry?wsButton('retry','Повторить задание','reload'):'')+(data.report?fold('log','Последний отчёт',data.report):''))
+}
+function projectsPage(){
+ return wsHeader()+(!projectReady()?'':wsRunning(wsV)+`<section><div class="sectionHead"><h2>Снимки проекта</h2><div class="row">${wsButton('diff','Изменения','list')}${wsButton('snapshot','Создать снимок','plus')}</div></div>
+ ${rowsV(wsV.snapshots||[],x=>lineV(x.label||'Снимок',dtV(x.at)+(x.auto?' · автоматический':''),wsButton('diff','Сравнить','layers',x.id)+wsButton('restore','Откатить','reload',x.id,'warn')+(x.auto?'':wsButton('removeSnapshot','Удалить','close',x.id,'warn')),'clock'),'Ручных и автоматических снимков пока нет.')}</section>`+section('История проекта',eventLog(wsV.events||[])))
+}
+function fileTree(files){
+ const tree=new Map()
+ for(const path of Object.keys(files).sort()){
+   const parts=path.split('/'),name=parts.pop()
+   let node=tree
+   for(const folder of parts){if(!node.has(folder))node.set(folder,new Map());node=node.get(folder)}
+   node.set(name,path)
+ }
+ const show=node=>[...node].map(([label,v])=>v instanceof Map?`<details open><summary>${esc(label)}</summary>${show(v)}</details>`:`<button type="button" class="fileRow ${editingV?.path===v?'selected':''}" data-a="ui-v-ws-read" data-id="${esc(v)}" title="${esc(v)}">${icon('file')}<span>${esc(label)}</span><small>${bytesV(files[v])}</small></button>`).join('')
+ return show(tree)||'<p>Добавь новый файл или импортируй проект.</p>'
+}
+function filesPage(){
+ if(!projectReady())return wsHeader()
+ const file=editingV
+ return wsHeader()+`<div class="vFiles"><section><div class="sectionHead"><h2>Дерево</h2>${wsButton('new','Файл','plus')}</div><div class="vTree">${fileTree(wsV.files)}</div></section>
+ <section><div class="row between"><h2>Редактор</h2><small>UTF-8 · до 64 КиБ</small></div>
+ ${file?`<div class="row"><strong class="vPath">${esc(file.path)}</strong><small id="editorSize"></small></div>
+ <div class="vEditor"><pre id="vColor" aria-hidden="true"></pre><textarea id="codeArea" aria-label="Текст файла" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" wrap="off"></textarea></div>
+ <div class="row between">${wsButton('revert','Отменить правки','reload')}${wsButton('save','Сохранить','check','','primary')}</div>`:'<p class="zero">Открой текстовый файл в дереве или создай новый.</p>'}</section></div>`
+}
+const tokenRE=/(#[^\r\n]*|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(async|await|const|let|var|function|def|from|import|class|type|return|if|else|elif|for|while|of|in|new|try|finally|except|raise|with|as|yield|switch|break|continue|default|pass|is|not|or|and|export|throw|catch|public|private|static|void|extends|implements|use|package|func|fn|struct|match|case)\b|\b(\d+(?:\.\d+)?|true|false|True|False|None|null|undefined)\b/g
+function colorCode(text){
+ let pos=0,html=''
+ for(const m of text.matchAll(tokenRE)){
+   const cls=m[1]?'com':m[2]?'str':m[3]?'kw':'lit'
+   html+=esc(text.slice(pos,m.index))+'<span class="'+cls+'">'+esc(m[0])+'</span>';pos=m.index+m[0].length
+ }
+ return html+esc(text.slice(pos))+'\n'
+}
+function paintCode(){
+ const area=$('codeArea'),pre=$('vColor'),current=editingV
+ if(!area||!current)return
+ area.value=current.text
+ const sync=()=>{pre.scrollTop=area.scrollTop;pre.scrollLeft=area.scrollLeft}
+ const paint=()=>{
+   current.text=area.value;dirty=current.text!==current.saved
+   pre.innerHTML=colorCode(current.text)
+   $('editorSize').textContent=bytesV(enc(current.text).length)+(dirty?' · Не сохранено':'')
+   sync()
+ }
+ area.oninput=paint;area.onscroll=sync
+ area.onkeydown=e=>{
+    if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();area.setRangeText('    ',area.selectionStart,area.selectionEnd,'end');paint()}
+    if(e.key.toLowerCase()==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();wsAction('save').catch(reportUI)}
+ }
+ paint()
+}
+function metricsPage(){
+ const m=metricsV
+ if(!m)return progressWS()+banner('log','Мониторинг InstaBox','Загрузи показатели процессора, памяти и диска. Обращение может разбудить сервер.',wsButton('metrics','Получить данные','reload','','primary'))
+ const space=(label,used,total)=>gaugeV(label,total?bytesV(used):'Нет данных',total?used*100/total:null,total?'Из '+bytesV(total):'')
+ return progressWS()+banner('boxcpu','InstaBox · '+num(m.cpu)+' vCPU','Состояние на '+dtV(m.at),wsButton('metrics','Обновить','reload'))+
+ `<div class="vThree"><section>${gaugeV('Процессор',m.cpuPercent==null?'Нет данных':num(m.cpuPercent)+' %',m.cpuPercent,'Нагрузка за минуту · '+(m.load??'Нет данных'))}</section><section>${space('Оперативная память',m.ramUsed,m.ramTotal)}</section><section>${space('Диск',m.diskUsed,m.diskTotal)}</section></div>
+ <div class="vTwo">${providerGauges()}</div>${wsRunning(m)}${section('Журнал выполнения',eventLog(m.events||[]))}`
+}
+async function wsAction(action,id=''){
+ if(wsPending)return
+ if(action==='new'){
+    if(!canLeave())return
+    const name=prompt('Путь внутри проекта, например src/main.py')?.trim()
+    if(!name)return
+    if(!/^[\p{L}\d._/ -]+$/u.test(name)||name.split('/').some(x=>!x||x==='..'||x==='.'))throw Error('Проверь относительный путь')
+    if(Object.hasOwn(wsV.files,name))return wsRun('read',{path:name})
+    editingV={path:name,text:'',saved:null,rev:wsV.rev};render();$('codeArea')?.focus();return
+ }
+ if(action==='revert'){
+   if(!canLeave())return
+   if(editingV.saved===null)editingV=null
+   else editingV.text=editingV.saved
+   render();return
+ }
+ if(action==='save'){
+   const f=editingV
+   if(!f||!dirty)return toast('Нет изменений')
+   if(enc(f.text).length>65536)throw Error('Текст превышает 64 КиБ')
+   return wsRun('save',{path:f.path,rev:f.rev,text:f.text})
+ }
+ if(action==='import'){if(canLeave())$('projectImport').click();return}
+ if(action==='snapshot'){
+   const label=prompt('Название снимка','Перед изменениями')
+   if(label!=null)return wsRun('snapshot',{label,rev:wsV.rev})
+   return
+ }
+ if(action==='create'){
+   const project=prompt('Название проекта · a-z, 0-9, _ и -')?.trim()
+   if(!project||!canLeave())return
+   if(!/^[a-z0-9][a-z0-9_-]{0,31}$/.test(project))throw Error('Проверь имя проекта')
+   return wsRun('create',{project})
+ }
+ if(action==='stop'){
+   if(confirm('Остановить активное задание Codex?'))return wsRun('stop',{id})
+   return
+ }
+ if(action==='retry'){
+   if(confirm('Повторить последнее задание Codex в этом проекте? Это расходует лимит аккаунта.'))return wsRun('retry',{retryKey:(tab===21?metricsV:wsV).retryKey})
+   return
+ }
+ if(['restore','removeSnapshot'].includes(action)){
+    if(confirm(action==='restore'?'Вернуться к снимку и заменить текущие файлы проекта?':'Удалить этот снимок без возможности восстановления?'))return wsRun(action,{snapshot:id,rev:wsV.rev})
+    return
+ }
+ if(['inspect','select','read'].includes(action)&&!canLeave())return
+ return wsRun(action,action==='select'?{project:id}:action==='read'?{path:id}:action==='diff'?{snapshot:id}:{})
+}
+document.addEventListener('change',e=>{
+ if(e.target.id!=='projectImport')return
+ const f=e.target.files[0];e.target.value=''
+ if(!f)return
+ if(f.size>9*1048576||!f.size)return toast('Выбери файл до 9 МиБ')
+ if(confirm('Импортировать файл в проект? Совпадающие имена будут перезаписаны.'))wsRun('import',{rev:wsV.rev,name:f.name,file:f})
+})
+async function wsRun(action,args={}){
+ if(!ownerUI()||wsPending||busy)return
+ const owner=state.admin,project=args.project||projectV(),oldTab=tab,auth=token
+ const valid=()=>state&&state.admin===owner&&auth===token
+ const progress=t=>{let el=$('wsProgress');if(el){el.hidden=false;el.textContent=t}}
+ const request=async (action,args={})=>{
+   if(!valid())throw Error('Сеанс завершён')
+   return isPreview?demoWorkspace(action,project,args):await api('workspace',{action,project,...args})
+ }
+ wsPending=busy=true;wsError=''
+ progress('Обращаюсь к InstaBox…')
+ const buttons=root.querySelectorAll('button:enabled,input:enabled,textarea:enabled,select:enabled')
+ buttons.forEach(el=>el.disabled=true)
+ try{
+   if(!isPreview&&(args.file||action==='save'&&enc(JSON.stringify(args.text)).length>12000)){
+     const bytes=args.file?new Uint8Array(await args.file.arrayBuffer()):enc(args.text)
+     delete args.file;delete args.text
+     const id=crypto.randomUUID();let count=0
+     for(let i=0;i<bytes.length;i+=12288){
+       if(!valid())return
+       progress('Загрузка · '+Math.floor(100*i/bytes.length)+' %')
+       await api('upload',{id,n:count++,data:btoa(String.fromCharCode(...bytes.slice(i,i+12288)))})
+     }
+     args.upload=id;args.count=count
+   }
+   let data=await request(action,args)
+   if(!valid())return
+   if(action==='export'){
+      let parts=[]
+      for(let n=0;n<data.count;n++){
+        progress('Получение ZIP · '+Math.floor(100*n/data.count)+' %')
+        const r=await request('download',{id:data.id,n})
+        parts.push(Uint8Array.from(atob(r.data),x=>x.charCodeAt(0)))
+      }
+      if(valid())saveBlob(new Blob(parts),project+'.zip','application/zip')
+      return
+   }
+   if(action==='diff'){
+      let diff=data.text.split('\n').map(s=>'<span class="'+(s.startsWith('+')?'add':s.startsWith('-')?'del':'')+'">'+esc(s)+'</span>').join('\n')
+      return showStudio('vWide','Изменения проекта','<pre class="vDiff">'+diff+'</pre>')
+   }
+   if(action==='stop'||action==='retry'){
+      toast(action==='retry'?'Запуск принят':'Сигнал остановки отправлен')
+      action=oldTab===21?'metrics':'inspect';data=await request(action)
+   }
+   if(!valid())return
+   if(action==='metrics')metricsV=data
+   else if(action==='read')editingV={path:args.path,saved:data.text,text:data.text,rev:data.rev}
+   else{
+      if(['select','create'].includes(action)){
+         const fresh=isPreview?state:await api('state');if(!valid())return;state=fresh;metricsV=null
+      }
+      wsV=data;editingV=null
+      if(action==='save'){
+         let text=$('codeArea').value
+         editingV={path:args.path,saved:text,text,rev:data.rev}
+      }
+      if(!['inspect','select'].includes(action))toast('Проект обновлён')
+   }
+   dirty=false;render()
+ }catch(err){
+    if(valid()){wsError=err.message;toast(wsError)}
+ }finally{
+    wsPending=busy=false;buttons.forEach(el=>el.disabled=false)
+    let el=$('wsProgress')
+    if(el){el.hidden=!wsError;el.textContent=wsError}
+ }
+}
+
+// Waifly can update the job history without starting the worker.
+function watchJobs(){
+ clearTimeout(jobTimer)
+ if(!state||isPreview||!ownerUI()||![20,21].includes(tab))return
+ const data=tab===20?wsV:metricsV
+ if(!data?.running?.length)return
+ const project=projectV(),page=tab,auth=token
+ const valid=()=>state&&token===auth&&tab===page&&project===projectV()&&data===(tab===20?wsV:metricsV)
+ jobTimer=setTimeout(async()=>{
+   if(!valid())return
+   if(document.hidden||busy||drawer.open)return watchJobs()
+   try{
+      const history=await api('workspace',{action:'history',project})
+      if(!valid())return
+      if(busy||drawer.open)return watchJobs()
+      const expanded=root.querySelector('.content details[open]')!=null
+      for(const field of ['running','events','report','canRetry','retryKey'])data[field]=history[field]
+      wsError=''
+      render()
+      if(expanded){const details=root.querySelector('.content details');if(details)details.open=true}
+   }catch(e){
+      if(valid()){
+         wsError='Проверка задач приостановлена. '+e.message
+         const el=$('wsProgress')
+         if(el){el.hidden=false;el.textContent=wsError}
+      }
+   }
+ },5000)
+}
+
+// Browser-only sample state. Nothing here is loaded by the production session.
+const demoClock=()=>Math.floor(Date.now()/1000)
+let demoCounter=100
+function demo2(s){
+ const now=demoClock()
+ const periods={day:1,week:7,month:30,all:45}
+ const usage=Object.fromEntries(Object.entries(periods).map(([k,n])=>{
+   const users=[]
+   const days=Array.from({length:n},(_,i)=>{
+     const j=n-i-1,input=[580,630,360,1040,750,681,780,928,752][j%9],output=[183,321,124,399,240,204,290][j%7],count=6+j%8
+     users.push({uid:'100001',kind:'text',model:'ChatGPT',count:count-1,input:input-100,output:output-34},{uid:'100037',kind:'gptimage',model:'GPT Image',count:1,input:100,output:34})
+     return {day:new Date((now-j*86400)*1000).toISOString().slice(0,10),input,output,count}
+   })
+   return [k,{users,days}]
+ }))
+ s.v2={autoMemory:true,usage,models:s.services[0].models.map(m=>m.name),active:'',
+   profiles:[{id:'p1',name:'Ника',character:'Внимательная наставница',style:'Короткие примеры',prompt:'Объясняй решение по шагам и предлагай тренировочное задание.'}],
+   rooms:[{id:'c1',name:'Студия · Идеи',depth:80,mode:'auto',profile:'p1'},{id:'c2',name:'Путешествия',depth:40,mode:'text',profile:''}],
+   prompts:[{id:'t1',name:'План работы',text:'Разбей задачу на этапы и составь список проверок.'}],
+   favorites:[{id:'f1',name:'Формат отчёта',text:'Цель, ход работы, результаты и следующие шаги.'}],
+   jobs:[{id:'j1',text:'Обновить список задач',kind:'reminder',at:now+3600,interval:86400,enabled:false}],
+   queue:[{id:'q1',lane:'media',at:now-23,uid:'100037',position:0},{id:'q2',lane:'media',at:now-5,uid:'100025',position:1}],
+   audit:[{event:'Вход в панель',at:now-50,status:'Готово'},{event:'Смена модели',at:now-120,status:'Готово'},{event:'Запуск InstaBox',at:now-630,status:'Тайм-аут'},{event:'Резервная копия',at:now-5400,status:'Готово'}],
+   backups:[{name:'example.db',at:now-5400,size:962560}],
+   motionExtra:['Созвездие','Точка','Горизонт','Луч','Спутник','Пульс','Вспышка','Курсор','Звезда','Блик'].map((title,i)=>[title,Array.from('✧·◇∙○•✦▪☼⊹',(_,k)=>'·'.repeat(k)+'✧·◇∙○•✦▪☼⊹'[i]+'·'.repeat(9-k)+'  Пишу ответ')])}
+ s.media2={settings:{size:'auto',quality:'auto',style:'',duration:5,fps:12,width:640,camera:'auto',loop:true},gallery:[{tid:52,ext:'png',parent:51,at:now-310,available:true},{tid:51,ext:'png',at:now-800,available:true},{tid:45,ext:'mp4',at:now-1800,available:false}],video:false,tts:false,music:false}
+ for(let [k,d] of Object.entries({'Время':{300:'5 минут',600:'10 минут'},'Параллельность':{1:'1',2:'2'}})){s.opts['Codex CLI · '+k]=d;s.values['Codex CLI · '+k]=Object.keys(d)[0]}
+ Object.assign(s.adminTools.commands,{remember:'Добавить запись',forget:'Забыть запись',new:'Новый диалог',remind:'Напомнить'})
+ return s
+}
+function demoChange(op,d){
+ const v=state.v2
+ if(op==='guest'&&d.action==='rights'){
+   const u=state.guests.users.find(x=>x.id===d.id)
+   Object.assign(u,{profile:d.profile,model:d.model,choices:d.choices,quota:d.quota,auto:d.auto})
+ }
+ if(op==='media2')state.media2.settings=d.settings
+ if(op!=='v2')return
+ const {action:a,item,id,type}=d
+ if(a==='autoMemory')v.autoMemory=d.enabled
+ else if(item){
+   if(item.id)Object.assign(itemV(a,item.id),item)
+   else listV(a).unshift({...item,id:'demo'+(++demoCounter)})
+ }else if(a==='fact')state.facts.find(r=>r[0]===id)[2]=d.text
+ else if(a==='activate')v.active=id
+ else if(a==='delete'){
+   let l=listV(type),i=l.findIndex(x=>x.id===id)
+   if(i>=0)l.splice(i,1)
+   if(type==='profile'){
+      if(v.active===id)v.active=''
+      for(let x of [...v.rooms,...state.guests.users])if(x.profile===id)x.profile=''
+   }
+ }else if(a==='backup')v.backups.unshift({name:'demo-'+(++demoCounter)+'.db',at:demoClock(),size:962560})
+ else if(a==='cancel')v.queue=v.queue.filter(x=>x.id!==id)
+ v.audit.unshift({event:'Демо · '+pagesUI[tab][0],status:'Готово',at:demoClock()})
+}
+function demoPicture(id){
+ const c=document.createElement('canvas'),g=c.getContext('2d')
+ c.width=640;c.height=480
+ const day=id===51
+ const sky=g.createLinearGradient(0,0,0,480)
+ sky.addColorStop(0,day?'#8884f4':'#1b205b')
+ sky.addColorStop(1,day?'#ffbf90':'#935dd9')
+ g.fillStyle=sky;g.fillRect(0,0,640,480)
+ g.beginPath();g.arc(415,175,70,0,Math.PI*2);g.fillStyle=day?'#ffeba0':'#efeaff';g.fill()
+ for(let n=0;n<4;n++){
+    g.fillStyle=['#a47cbc','#7c5eb3','#523c84','#2c2157'][n];g.beginPath();g.moveTo(0,480)
+    for(let i=0;i<645;i+=4)g.lineTo(i,244+51*n+Math.sin(i/90+n)*44+Math.sin(i/35+n)*12)
+    g.lineTo(640,480);g.fill()
+ }
+ return {url:c.toDataURL(),ext:'png'}
+}
+const demoProjects=new Map()
+function demoWorkspace(action,project,args){
+ const now=demoClock()
+ if(action==='create'&&Object.hasOwn(state.opts['Codex CLI · Проект'],project))throw Error('Это имя занято')
+ if(!demoProjects.has(project)){
+   const content=action==='create'?{}:{'src/main.py':'# Пример проекта\ndef greet(name):\n    return "Привет, " + name\n\nprint(greet("Мир"))\n','README.md':'# '+project+'\n'}
+   demoProjects.set(project,{content,snapshots:[],rev:1,events:[{at:now-120,action:'Открытие проекта',status:'Готово'}]})
+ }
+ const p=demoProjects.get(project)
+ if(action==='metrics')return {at:now,cpu:4,cpuPercent:26,load:0.21,ramTotal:4294967296,ramUsed:1529602048,diskTotal:10737418240,diskUsed:3587317760,limits:[],running:[],events:p.events}
+ if(['create','select'].includes(action)){
+    state.opts['Codex CLI · Проект'][project]=project;state.values['Codex CLI · Проект']=project
+ }
+ if(action==='read')return {text:p.content[args.path],rev:p.rev}
+ if(action==='save'){p.content[args.path]=args.text;p.rev++}
+ const snap=p.snapshots.find(s=>s.id===args.snapshot)||p.snapshots[0]
+ if(action==='snapshot')p.snapshots.unshift({id:'s'+(++demoCounter),label:args.label,at:now,content:{...p.content}})
+ if(action==='removeSnapshot')p.snapshots=p.snapshots.filter(x=>x!==snap)
+ if(action==='restore'){p.content={...snap.content};p.rev++}
+ if(action==='diff'){
+   const prev=snap?.content||{},changes=[]
+   for(const path of new Set([...Object.keys(p.content),...Object.keys(prev)])){
+      if(p.content[path]===prev[path])continue
+      changes.push(path,...(prev[path]||'').split('\n').map(l=>'- '+l),...(p.content[path]||'').split('\n').map(l=>'+ '+l))
+   }
+   return {text:changes.join('\n')||'Изменений нет'}
+ }
+ if(!['inspect','read'].includes(action))p.events.unshift({at:now,action:({save:'Сохранение файла',create:'Создание проекта',select:'Выбор проекта',snapshot:'Создание снимка',restore:'Восстановление',removeSnapshot:'Удаление снимка'})[action],status:'Готово'})
+ return {rev:p.rev,project,projects:Object.keys(state.opts['Codex CLI · Проект']),files:Object.fromEntries(Object.entries(p.content).map(([k,v])=>[k,enc(v).length])),snapshots:p.snapshots,running:[],events:p.events}
+}
+function localChat(value){
+ if(!value.trim()&&!attachment)return toast('Введи сообщение')
+ if(!['text','account','openai'].includes(mode)||sourceIDs.length)return toast('Для генерации и обработки нужен сервер. В демо доступны примеры в галерее.')
+ lines.push({text:value.trim(),name:attachment?.name,answer:'Это пример ответа. В демо можно проверить кнопки, сохранить текст и добавить его в избранное. Сообщения и вложения остаются в браузере.',steps:['Демонстрация без обращения к модели'],model:'Локальное демо',stats:'Без расхода токенов',destination:destination()})
+ if(lines.length>30)lines.shift()
+ draft='';attachment=null;moveChat()
+}
+
+loadSkin();init();
 </script></body></html>

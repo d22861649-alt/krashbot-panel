@@ -780,7 +780,7 @@ const pageGroups=[['Работа',[0,5,12,22,25],'home'],['Общение',[9,14
 let expandedGroup=1
 const extraPages=[permissionsPage,roomsPage,()=>mediaPage(false),()=>mediaPage(true),galleryPage,filesPage,projectsPage,metricsPage,queuePage,limitsPage,gallery,jobsPage,errorsPage,backupsPage,securityPage,libraryPage]
 const ownerUI=()=>state.adminTools?.owner??!!state.guests
-const visiblePage=i=>[9,14].includes(i)?!!state.guests:[3,11,15,19,20,21,22,23,24,25,26,27,28,29].includes(i)?ownerUI():[16,17,18].includes(i)?!!state.media2:true
+const visiblePage=i=>i===23&&state.inbox?true:[9,14].includes(i)?!!state.guests:[3,11,15,19,20,21,22,23,24,25,26,27,28,29].includes(i)?ownerUI():[16,17,18].includes(i)?!!state.media2:true
 const num=n=>Number(n||0).toLocaleString('ru-RU'), sec=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2})+' с'
 const act=(a,t,k='',id='',v='',cls='')=>`<button type="button" class="${cls}" data-a="ui-${a}" data-id="${esc(id)}" data-v="${esc(v)}">${k?icon(k):''}${esc(t)}</button>`
 const glyph=(a,t,k,id='',cls='')=>`<button type="button" class="bare ${cls}" data-a="ui-${a}" data-id="${esc(id)}" title="${esc(t)}" aria-label="${esc(t)}">${icon(k)}</button>`
@@ -833,6 +833,7 @@ function topBar(){
 }
 function render(){
  if(!state)return
+ if(state.inbox&&!ownerUI())state.guests=state.inbox
  if(!visiblePage(tab))tab=0
  let y=window.scrollY,enter=tab!==lastPage
  lastPage=tab
@@ -847,6 +848,7 @@ function render(){
  const modelDraft=tab===7&&dirty?$('accountModel')?.value:null
  root.className='workspace'+(sideSmall?' collapsed':'')+(stopped?' still':'')
  root.innerHTML=navBlock()+`<div class="workbody">${topBar()}<div class="pane content${enter?' enter':''}" data-screen="${tab}">${sections[tab]()}</div></div>`
+ if($('accountQuota')&&!isPreview)loadQuota(false)
  if(isPreview)document.querySelectorAll('input[type=password]').forEach(x=>{x.disabled=true;x.placeholder='Демо · ввод отключён'})
  if(isPreview)root.querySelectorAll('a[href]:not([href^="blob:"])').forEach(a=>{a.removeAttribute('href');a.title='Ссылки отключены в демо'})
  const menu=root.querySelector('.rail nav')
@@ -1077,6 +1079,7 @@ function dash(){
  <div class="heroButtons">${gotoBtn(5,'Открыть чат','chat','primary')}${gotoBtn(13,'Настроить','tune','glass')}</div></div></section>
  ${pulseBar()}
  ${statStrip()}
+ ${personal().account_default&&visiblePage(23)?providerGauges():''}
  <div class="widgets"><section id="chartBlock">${graphInside()}</section><section class="quickLinks"><h2>Быстрые действия</h2>${links}</section></div>
  <div class="below">${guest?guestSummary():''}${serviceSummary()}</div>${ownerUI()?recentEvents():''}`
 }
@@ -1156,7 +1159,7 @@ function connections(){
  if(selected)ids.add(selected)
  ids.delete('auto')
  const choices=['',...ids].map(id=>act('pick-default',id||'Автовыбор','','',id,selected===id?'selected':'')).join('')
- return `<section class="modelUnit"><div class="sectionHead"><h2>Модель ChatGPT</h2>${ownerUI()?gotoBtn(11,'Codex CLI','arr','flatLink'):''}</div>
+ return `${visiblePage(23)?providerGauges():''}<section class="modelUnit"><div class="sectionHead"><h2>Модель ChatGPT</h2>${ownerUI()?gotoBtn(11,'Codex CLI','arr','flatLink'):''}</div>
  <p>${personal().account_default?'Используется для новых запросов .ai и веб-чата.':'Действует в режиме личного ChatGPT. Сейчас для .ai выбран сервис API.'} Для заданий на сервере модель задаётся отдельно.</p>
  <form data-studio="model" autocomplete="off"><div class="row"><input aria-label="ID модели ChatGPT" id="accountModel" name="value" value="${esc(selected)}" placeholder="Автовыбор Codex" maxlength="81" pattern="[A-Za-z0-9][A-Za-z0-9_.\\-]{0,80}" title="Укажи ID модели или оставь поле пустым" spellcheck="false"><button class="primary" type="submit">${icon('check')}Сохранить</button></div>
  <div class="modelPresets">${choices}</div></form></section>`+access()
@@ -1256,7 +1259,7 @@ function codexPanel(){
 }
 
 const grants={text:['Текст','chat','Ответы и продолжение диалога'],gptimage:['Картинки','pic','Генерация изображений'],gptgif:['GIF','bolt','Короткие зацикленные анимации'],gptclip:['Видео','video','MP4 без звука']}
-Object.assign(grants,{edit:['Правки','pen','Редактирование изображений'],voice:['Голосовые','log','Распознавание речи'],analyze:['Анализ файлов','file','Разбор вложений'],files:['Создание файлов','download','Документы и архивы'],search:['Интернет','find','Поиск информации'],memory:['Память','memory','Долговременное запоминание']})
+Object.assign(grants,{edit:['Правки','pen','Редактирование изображений'],voice:['ГС и кружки','log','Расшифровка и ответы по записи'],analyze:['Анализ файлов','file','Разбор вложений'],files:['Создание файлов','download','Документы и архивы'],search:['Интернет','find','Поиск информации'],memory:['Память','memory','Долговременное запоминание']})
 const rightsUI=allow=>Object.keys(grants).filter(k=>allow.includes(k))
 const personUI=u=>`<div class="person"><b class="avatar tone${String(u.id).slice(-1)%4}">${esc((u.name||'').replace(/^@/,'').slice(0,1).toUpperCase()||'?')}</b><div><b>${esc(u.name)}</b><small>ID ${esc(u.id)}</small></div></div>`
 const guestsSorted=()=>state.guests.users.filter(u=>(!guestQuery||(u.name+' '+u.id).toLowerCase().includes(guestQuery.toLowerCase().trim()))&&(guestType==='all'||(guestType==='none'?!u.allow.length:u.allow.includes(guestType))))
@@ -1267,8 +1270,9 @@ function guestSummary(){
 }
 function guestPanel(){
  const g=state.guests
- return `<section class="guestHeader"><div class="sectionHead"><h2>Личные сообщения</h2>${badgeUI(g.enabled&&state.values.listening==='1'?'Ответы включены':'На паузе',g.enabled&&state.values.listening==='1')}</div>
- <p>Гости могут вызвать <code>.ai</code> в твоей личке и продолжить диалог реплаем. Они расходуют лимит ChatGPT и не получают доступ к панели и серверу.</p>
+ const enabled=g.enabled&&state.values.listening==='1'&&(!state.inbox||state.users.some(u=>u[0]===state.admin&&u[1]&&u[2]))
+ return `<section class="guestHeader"><div class="sectionHead"><h2>Личные сообщения</h2>${badgeUI(enabled?'Ответы включены':'На паузе',enabled)}</div>
+ <p>Telegram ID ${esc(state.admin)} · Гости могут вызвать <code>.ai</code> в твоей личке и продолжить диалог реплаем. Они расходуют лимит ChatGPT и не получают доступ к панели и серверу.</p><p>С правом «ГС и кружки» можно ответить на свою запись командой <code>.ai /stt</code> или задать вопрос через <code>.ai</code>. Бот также поймёт голосовой ответ на свою карточку.</p>
  <div class="row">${act('g-add','Добавить гостя','plus','','','primary')}${gotoBtn(14)}${act('g-power',g.enabled?'Приостановить для всех':'Включить для всех',g.enabled?'pause':'play')}${state.values.listening!=='1'?gotoBtn(13,'Включить команды .ai'):''}</div></section>
  <section><div class="sectionHead guestTools"><h2>Список гостей <small>${g.users.length}</small></h2><div class="searchBox">${icon('find')}<input id="guestQuery" aria-label="Найти гостя" placeholder="Имя или Telegram ID" value="${esc(guestQuery)}"></div>
  <select id="guestType" aria-label="Фильтр по правам">${options({all:'Все права',...Object.fromEntries(Object.entries(grants).map(([v,f])=>[v,f[0]])),none:'Всё отключено'},guestType)}</select></div>
@@ -1299,7 +1303,7 @@ function guestAction(a,b){
  <div id="drawError" role="alert"></div><button class="primary accept" type="submit">Найти пользователя ${icon('arrow')}</button></form>`)
  if(a==='g-power'){
     if(g.enabled&&!confirm('Приостановить ответы .ai для всех гостей?'))return
-    return updateStudio('guest',{action:'enable',enabled:!g.enabled,version:g.version},g.enabled?'Ответы приостановлены':'Гостевой доступ включён')
+    return updateStudio(ownerUI()?'guest':'inbox',{action:'enable',enabled:!g.enabled,version:g.version},g.enabled?'Ответы приостановлены':'Гостевой доступ включён')
  }
  let u=g.users.find(x=>x.id===b.id)
  if(!u)return toast('Обнови список гостей')
@@ -1307,20 +1311,20 @@ function guestAction(a,b){
  if(a==='g-forget'||a==='g-drop'){
   const drop=a==='g-drop'
   if(!confirm((drop?'Отозвать доступ и удалить историю .ai у ':'Удалить историю .ai у ')+u.name+'? Сообщения в Telegram останутся.'))return
-  return updateStudio('guest',{action:drop?'drop':'forget',id:u.id,version:u.version},drop?'Доступ отозван':'История очищена')
+  return updateStudio(ownerUI()?'guest':'inbox',{action:drop?'drop':'forget',id:u.id,version:u.version},drop?'Доступ отозван':'История очищена')
  }
 }
 function guestSubmit(f){
  const d=new FormData(f)
- if(f.dataset.lookup)return updateStudio('guest',{action:'lookup',value:d.get('value').trim()})
+ if(f.dataset.lookup)return updateStudio(ownerUI()?'guest':'inbox',{action:'lookup',value:d.get('value').trim()})
  const {id,version,nonce}=f.dataset
  const auto=String(d.get('auto')||'').trim()
  const prev=state.guests.users.find(u=>u.id===id)
  if(auto&&auto!==prev?.auto&&!confirm('Включить автоматическую отправку ответа этому контакту?'))return
  const model=d.get('model')||'',choices=d.getAll('choices')
  if(choices.length&&model&&!choices.includes(model))choices.unshift(model)
- let extra=nonce||!state.v2?{}:{profile:d.get('profile'),model,choices,auto,quota:Object.fromEntries(quotaKeys.map(k=>[k,Number(d.get('q-'+k))]))}
- return updateStudio('guest',{...extra,action:nonce?'add':'rights',allow:d.getAll('allow'),...(nonce?{nonce}:{id,version})},nonce?'Гость добавлен':'Права обновлены')
+ let extra=nonce||(!state.v2&&!state.inbox)?{}:{profile:d.get('profile'),model,choices,auto,quota:Object.fromEntries(quotaKeys.map(k=>[k,Number(d.get('q-'+k))]))}
+ return updateStudio(ownerUI()?'guest':'inbox',{...extra,action:nonce?'add':'rights',allow:d.getAll('allow'),...(nonce?{nonce}:{id,version})},nonce?'Гость добавлен':'Права обновлены')
 }
 
 let demoPending
@@ -1426,11 +1430,12 @@ function chat2(){
 const rightPresets={custom:'Свой набор',chat:'Только общение',creative:'Творчество',all:'Все пользовательские функции'}
 const quotaKeys=['text','gptimage','gptgif','gptclip','files']
 const rightsOf={chat:['text'],creative:['text','gptimage','gptgif','gptclip','edit'],all:Object.keys(grants)}
-const rolesV=()=>({'':'По умолчанию',...Object.fromEntries(listV('profile').map(x=>[x.id,x.name]))})
+const rolesV=()=>({'':'По умолчанию',...Object.fromEntries((state.inbox?.profiles||listV('profile')).map(x=>[x.id,x.name]))})
 function guestExtras(u){
- if(!state.v2)return ''
- return `<details class="vMore"><summary>Модель и персонаж</summary>${valPick('model','Модель',{'':'По умолчанию',...asOpts(vData().models||[]),...(u.model?{[u.model]:u.model}:{})},u.model)}${valPick('profile','Персонаж',rolesV(),u.profile)}
- ${vData().models?.length?`<p>Разрешить гостю переключать модели через .ai /models</p><div class="grantList">${vData().models.map(m=>`<label class="grant"><i class="sig">${icon('chat')}</i><span style="overflow-wrap:anywhere">${esc(m)}</span><input type="checkbox" name="choices" value="${esc(m)}" ${u.choices?.includes(m)?'checked':''} aria-label="${esc(m)}"></label>`).join('')}</div><small>Без отметок действует одна назначенная модель. При выборе нескольких основная входит в список.</small>`:'<small>Список появится после обновления каталога моделей.</small>'}</details>
+ const catalog=state.inbox||state.v2
+ if(!catalog)return ''
+ return `<details class="vMore"><summary>Модель и персонаж</summary>${valPick('model','Модель',{'':'По умолчанию',...asOpts(catalog.models||[]),...(u.model?{[u.model]:u.model}:{})},u.model)}${valPick('profile','Персонаж',rolesV(),u.profile)}
+ ${catalog.models?.length?`<p>Разрешить гостю переключать модели через .ai /models</p><div class="grantList">${catalog.models.map(m=>`<label class="grant"><i class="sig">${icon('chat')}</i><span style="overflow-wrap:anywhere">${esc(m)}</span><input type="checkbox" name="choices" value="${esc(m)}" ${u.choices?.includes(m)?'checked':''} aria-label="${esc(m)}"></label>`).join('')}</div><small>Без отметок действует одна назначенная модель. При выборе нескольких основная входит в список.</small>`:'<small>Список появится после обновления каталога моделей.</small>'}</details>
  <details class="vMore"><summary>Личные лимиты</summary><p>Суточные лимиты сбрасываются в полночь UTC. 0 означает без дополнительного ограничения.</p><div class="vTwo">${quotaKeys.map(k=>valText('q-'+k,grants[k][0],u.quota?.[k]||0,'min="0" step="1"','number')).join('')}</div></details>
  <details class="vMore" ${u.auto?'open':''}><summary>Автоответчик · ${u.auto?'включён':'выключен'}</summary>${valArea('auto','Ответ на обычное сообщение без реплая. Оставь пустым для отключения.',u.auto,'maxlength="500"')}</details>`
 }
@@ -1573,6 +1578,7 @@ async function handleV2(action,b){
  }
  if(action==='import-role')return $('roleFile').click()
  if(action==='export-role')return saveBlob(JSON.stringify(itemV('profile',id),null,2),'persona.json','application/json')
+ if(action==='refresh-quota')return loadQuota(true)
  if(action==='period'){periodV=id;render();return}
  if(action==='unsource'){sourceIDs=[];render();return}
  if(action.startsWith('media-'))return mediaAction(action.slice(6),id,value)
@@ -1592,14 +1598,45 @@ function pulseBar(){
   [26,'shield','События',warn?warn+' предупрежд.':'Открыть журнал']]
  return '<div class="vPulse">'+entries.map(([i,k,t,s])=>`<button data-a="tab" data-id="${i}" class="${warn&&i===26?'vAlarm':''}">${icon(k)}<span>${esc(t)}<small>${esc(s)}</small></span></button>`).join('')+'</div>'
 }
-function gaugeV(label,value,pct,info=''){
+function gaugeV(label,value,pct,info='',remaining=false){
  let width=Number.isFinite(pct)?Math.max(0,Math.min(pct,100)):null
- return `<div class="vGauge"><div class="sectionHead"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>${width==null?'':`<div class="vTrack" role="meter" aria-valuenow="${width}" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100"><i class="${width>=90?'critical':''}" style="width:${width}%"></i></div>`}<small>${esc(info)}</small></div>`
+ return `<div class="vGauge"><div class="sectionHead"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>${width==null?'':`<div class="vTrack" role="meter" aria-valuenow="${width}" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100"><i class="${(remaining?width<=10:width>=90)?'critical':''}" style="width:${width}%"></i></div>`}<small>${esc(info)}</small></div>`
 }
+let quotaCache=null,quotaJob=null
 function providerGauges(){
- let v=metricsV?.limits||[]
- return section('Окна использования Codex',v.length?v.map(x=>gaugeV(x.name+' · '+num(x.windowMinutes)+' мин',x.usedPercent==null?'Нет данных':num(x.usedPercent)+' %',x.usedPercent,'Следующее обновление · '+dtV(x.resetsAt))).join(''):'<p>Нет данных. Показания появляются после запроса к серверу, если провайдер передал их через CLI.</p>'+gotoBtn(21,'Мониторинг InstaBox'))+section('Оставшийся лимит ChatGPT','<p>Нет данных от провайдера.</p>'+gotoBtn(14,'Квоты гостей'))
+ return '<section id="accountQuota" aria-live="polite">'+quotaBody(isPreview?{demo:true}:null)+'</section>'
 }
+function quotaBody(data){
+ const rows=(data?.limits||[]).filter(x=>Number.isFinite(x.usedPercent)&&x.usedPercent>=0&&x.usedPercent<=100&&(!x.resetsAt||x.resetsAt*1000>Date.now()))
+ const header='<div class="sectionHead"><h2>Лимиты ChatGPT</h2>'+(data&&!isPreview?mini('refresh-quota','Обновить','reload'):'')+'</div>'
+ const period=m=>!m?'':m%1440===0?m/1440+' дн.':m%60===0?m/60+' ч':m+' мин'
+ const gauges=rows.map(x=>{
+    const left=Math.round((100-x.usedPercent)*10)/10
+    return gaugeV([x.name,period(x.windowMinutes)].filter(Boolean).join(' · '),left.toLocaleString('ru-RU')+' % осталось',left,x.resetsAt?'Сброс · '+dtV(x.resetsAt):'Время сброса неизвестно',true)
+ }).join('')
+ let info=!data?'Получаю лимиты аккаунта…':data.demo?'В демо нет данных реального аккаунта.':data.error?'Не удалось получить лимиты. Проверь подключение и повтори позже.':data.connected===false?'ChatGPT не подключён.':!rows.length?'ChatGPT не передал данные о лимитах.':'Показаны лимиты Codex для подключённого аккаунта ChatGPT.'+(rows[0].at?' Обновлено '+dtV(rows[0].at)+'.':'')
+ if(data?.stale&&rows.length)info+=' Обновить данные не удалось. Показаны последние значения.'
+ return header+(gauges?'<div class="vTwo">'+gauges+'</div>':'')+'<p>'+esc(info)+'</p>'+(data?.connected===false&&tab!==7?gotoBtn(7,'Подключить ChatGPT'):tab===0?gotoBtn(23,'Лимиты и расход'):'')
+}
+async function loadQuota(refresh){
+ if(isPreview||!token||!state)return
+ const auth=token,id=state.admin
+ const paint=data=>{const panel=$('accountQuota');if(panel&&auth===token&&state?.admin===id)panel.innerHTML=quotaBody(data)}
+ const same=x=>x&&x.auth===auth&&x.id===id
+ if(!refresh&&same(quotaCache)&&Date.now()<quotaCache.until)return paint(quotaCache.data)
+ if(same(quotaJob))return
+ paint(null)
+ const job=quotaJob={auth,id}
+ try{
+   const data=await api('limits',{refresh})
+   if(job!==quotaJob||auth!==token||state?.admin!==id)return
+   const reset=(data.limits||[]).map(x=>x.resetsAt*1000).filter(t=>t>Date.now())
+   quotaCache={auth,id,data,until:Math.min(Date.now()+90000,...reset)}
+   paint(data)
+ }catch{paint({error:true})}
+ finally{if(quotaJob===job)quotaJob=null}
+}
+setInterval(()=>{if(!document.hidden&&$('accountQuota')&&!isPreview&&state&&token&&!busy&&!dirty)loadQuota(false)},90000)
 const sumV=(a,k)=>a.reduce((s,x)=>s+Number(x[k]||0),0)
 const tokenSum=(rows,key)=>rows.some(x=>x[key]!=null)?sumV(rows,key):null
 const amountV=n=>n==null?'Нет данных':num(n)
@@ -1610,13 +1647,14 @@ function usageTable(rows,key,title){
  return section(title,`<div class="dataTable"><table><thead><tr><th>${key==='uid'?'ID':key==='model'?'Модель':'Тип'}</th><th>Запросы</th><th>Вход</th><th>Выход</th></tr></thead><tbody>${view.map(([k,a])=>`<tr><td>${esc(key==='kind'?grants[k]?.[0]||k:k)}</td>${['count','input','output'].map(j=>'<td>'+amountV(tokenSum(a,j))+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`)
 }
 function limitsPage(){
+ if(!ownerUI())return providerGauges()
  let u=vData().usage?.[periodV]||{},users=u.users||[],days=u.days||[]
  const cards=[['Запросы',sumV(users,'count')],['Генерации',sumV(users.filter(x=>['image','video','gif','edit','gptimage','gptclip','gptgif'].includes(x.kind)),'count')],['Входящие',tokenSum(users,'input')],['Исходящие',tokenSum(users,'output')],['Все токены',tokenSum(users,'total')??(tokenSum(users,'input')!=null&&tokenSum(users,'output')!=null?sumV(users,'input')+sumV(users,'output'):null)]]
  const peak=Math.max(1,...days.map(x=>(+x.input||0)+(+x.output||0)))
- return `<div class="row between"><div class="row">${Object.entries({day:'День',week:'Неделя',month:'Месяц',all:'Всё время'}).map(([k,t])=>mini('period',t,'',k,'',periodV===k?'primary':'')).join('')}</div>${gotoBtn(12,'Статистика всех версий')}</div>
+ return `${providerGauges()}<div class="row between"><div class="row">${Object.entries({day:'День',week:'Неделя',month:'Месяц',all:'Всё время'}).map(([k,t])=>mini('period',t,'',k,'',periodV===k?'primary':'')).join('')}</div>${gotoBtn(12,'Статистика всех версий')}</div>
  <section><h2>Потребление с версии 2.0</h2><p>Даты указаны по UTC. Суммы учитывают только значения, переданные провайдерами.</p>${users.length?`<div class="vTotals">${cards.map(([k,n])=>`<div><small>${k}</small><strong>${amountV(n)}</strong></div>`).join('')}</div>`:'<p>За этот период данных нет.</p>'}
  ${days.length?`<div class="vChart" aria-label="Токены по дням">${days.map(x=>`<button type="button" class="vBar" data-day="${esc(x.day)} · ${num(x.count)} запр. · ↑ ${amountV(x.input)} ↓ ${amountV(x.output)}" aria-label="${esc(x.day)} · ${num(x.count)} запросов · ${amountV(x.input)} входящих и ${amountV(x.output)} исходящих"><i style="height:${(+x.input||0)/peak*100}%"></i><i style="height:${(+x.output||0)/peak*100}%"></i></button>`).join('')}</div><div class="row between"><div class="keys"><span>Входящие</span><span>Исходящие</span></div><small id="dateHint">${esc(days[0].day)} — ${esc(days.at(-1).day)}</small></div>`:''}</section>
- <div class="vTwo">${providerGauges()}</div>${users.length?usageTable(users,'model','По моделям')+usageTable(users,'uid','По пользователям')+usageTable(users,'kind','По категориям'):''}`
+ ${users.length?usageTable(users,'model','По моделям')+usageTable(users,'uid','По пользователям')+usageTable(users,'kind','По категориям'):''}`
 }
 for(let event of ['pointerover','focusin','click'])document.addEventListener(event,e=>{let b=e.target.closest('.vBar');if(b&&$('dateHint'))$('dateHint').textContent=b.dataset.day})
 function mediaPage(video){
